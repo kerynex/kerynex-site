@@ -2,11 +2,11 @@ import { afterEach, expect, it, vi } from "vitest";
 import { loadRelease } from "../release-source";
 import { githubReleases, parseGitHubRelease, type Product } from "../releases";
 
-function fixture(product: Product, platform: string, arch: string, file: string) {
+function fixture(product: Product, platform: string, arch: string, file: string, version = "1.2.3") {
   return {
-    version: "1.2.3", release_date: "2026-01-01",
+    version, release_date: "2026-01-01",
     assets: [{ platform, arch, available: true, size_bytes: 100, checksum_sha256: "a".repeat(64),
-      download_url: `${githubReleases(product)}/download/v1.2.3/${file}` }],
+      download_url: `${githubReleases(product)}/download/v${version}/${file}` }],
   };
 }
 
@@ -81,5 +81,34 @@ it("coalesces concurrent requests and keeps good metadata through a GitHub outag
     expect(await availableRelease("cli")).toEqual(manifest);
   } finally {
     clock.mockRestore();
+  }
+});
+
+it("keeps a newer stable snapshot when GitHub lags, then accepts a newer release", async () => {
+  vi.resetModules();
+  vi.stubEnv("RELEASES_BASE_URL", "");
+  const release = (version: string) =>
+    fixture("cli", "macos", "arm64", `kerynex-cli-${version}-macos-arm64.tar.gz`, version);
+  const bundled = release("0.1.10");
+  const next = release("0.2.0");
+  vi.doMock("node:fs/promises", () => ({ readFile: async () => JSON.stringify(bundled) }));
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json(release("0.1.9")))
+    .mockResolvedValueOnce(Response.json(next));
+  vi.stubGlobal("fetch", fetcher);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000);
+  try {
+    const { availableRelease } = await import("../available-release");
+    expect(await availableRelease("cli")).toEqual(bundled);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(await availableRelease("cli")).toEqual(bundled);
+    clock.mockReturnValue(1_061_000);
+    expect(await availableRelease("cli")).toEqual(bundled);
+    await vi.waitFor(async () => expect(await availableRelease("cli")).toEqual(next));
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  } finally {
+    clock.mockRestore();
+    vi.doUnmock("node:fs/promises");
+    vi.resetModules();
   }
 });

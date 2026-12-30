@@ -21,14 +21,14 @@ const index = createI18nSearchAPI("advanced", {
       url: "/docs/login",
       title: "登录",
       locale: "zh-CN",
-      structuredData: { headings: [], contents: [{ content: "请使用邮箱验证码登录" }] },
+      structuredData: { headings: [], contents: [{ heading: undefined, content: "请使用邮箱验证码登录" }] },
     },
     {
       id: "contacts-en",
       url: "/en/docs/contacts",
       title: "Contacts and groups",
       locale: "en",
-      structuredData: { headings: [], contents: [{ content: "Call ContactService.ListContacts" }] },
+      structuredData: { headings: [], contents: [{ heading: undefined, content: "Call ContactService.ListContacts" }] },
     },
   ],
 });

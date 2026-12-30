@@ -23,6 +23,17 @@ async function snapshot(product: Product, channel: string) {
   }
 }
 
+// GitHub's latest redirect can briefly lag behind a verified deployment.
+function isOlder(candidate: string, current: string) {
+  const parts = current.split(".");
+  for (const [index, part] of candidate.split(".").entries()) {
+    const other = parts[index];
+    if (part.length !== other.length) return part.length < other.length;
+    if (part !== other) return part < other;
+  }
+  return false;
+}
+
 export async function availableRelease(product: Product, channel = "stable"): Promise<ProductRelease> {
   const key = product + "/" + channel;
   const entry: CachedRelease = cache.get(key) ?? { expires: 0 };
@@ -34,8 +45,11 @@ export async function availableRelease(product: Product, channel = "stable"): Pr
   if (!entry.pending && entry.expires <= Date.now()) {
     entry.pending = (async () => {
       const fresh = await loadRelease(product, channel);
-      if (fresh.assets.length || !entry.value) entry.value = fresh;
-      entry.expires = Date.now() + (fresh.assets.length ? 300_000 : 60_000);
+      const stale = entry.value && channel === "stable" && !process.env.RELEASES_BASE_URL
+        && isOlder(fresh.version, entry.value.version);
+      const usable = fresh.assets.length > 0 && !stale;
+      if (usable || !entry.value) entry.value = fresh;
+      entry.expires = Date.now() + (usable ? 300_000 : 60_000);
       return entry.value;
     })().finally(() => { entry.pending = undefined; });
   }
