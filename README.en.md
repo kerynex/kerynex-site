@@ -14,7 +14,7 @@
 
 **Toolchain** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI
 
-Place the protocol repository at `../kerynex-proto/`. Run these commands from `kerynex-site/`.
+Check out [kerynex-proto v0.1.1](https://github.com/kerynex/kerynex-proto/tree/v0.1.1) at `../kerynex-proto/`. Run these commands from `kerynex-site/`.
 
 ```sh
 pnpm install --frozen-lockfile
