@@ -1,0 +1,240 @@
+---
+title: Agent Quick Start
+description: Build your first Kerynex Agent in 10 minutes
+---
+
+This guide walks you through creating an Agent that receives messages and replies automatically. By the end you will have a working bot inside Kerynex.
+
+## Step 1. Create an Agent
+
+Sign in and call `AgentService.CreateAgent` as a regular user with an available username. Set `USER_TOKEN` to the access token for that user on the target server. For self-hosting, replace the API host in every example before running it. Only send tokens to the server that issued them.
+
+```bash
+curl -fsS https://kerynex.codectn.com/api.v1.AgentService/CreateAgent \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  -d '{"username":"weather_bot","name":"Weather Bot"}'
+```
+
+The response includes the Agent profile and two one-time values. Store `token` as `AGENT_TOKEN` and keep `secretKey` for Webhook verification. Keep the response out of logs. Replace the sample Agent ID with the ID from the profile. The owner can call `AgentService.RegenerateAgentToken` to replace a lost token and invalidate the old one.
+
+## Step 2: Verify Token
+
+Call `UserService.GetProfile` to confirm your Agent identity:
+
+```bash
+curl -X POST https://kerynex.codectn.com/api.v1.UserService/GetProfile \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -d '{}'
+```
+
+Check `profile.userId` in the response against the Agent you created. Its display name is in `profile.nickname`.
+
+## Step 3: Configure Event Delivery
+
+Agents receive events in two ways. Pick one.
+
+### Option A: Webhook (recommended for getting started)
+
+Call the configuration API with the owner’s user token.
+
+```bash
+curl -X POST https://kerynex.codectn.com/api.v1.AgentService/SetAgentConfig \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  -d '{"agentUserId": 1001, "deliveryMode": "AGENT_DELIVERY_MODE_WEBHOOK", "webhookUrl": "https://webhook.example.com/webhook"}'
+```
+
+`SetAgentConfig` returns an empty response and does not change the secret. Use the Webhook secret returned when the Agent was created. If it must be rotated, call `AgentService.RegenerateAgentSecretKey` and store the newly returned value securely.
+
+### Option B: WebSocket
+
+Best for low-latency scenarios or when you cannot expose a public endpoint. See [WebSocket](/en/docs/agent/websocket).
+
+## Step 4: Handle Webhook Events
+
+Kerynex sends JSON-serialized `Update` payloads:
+
+```json
+{
+  "users": [
+    {
+      "userId": 42,
+      "username": "alice",
+      "nickname": "Alice",
+      "avatarUrl": "https://example.com/avatar.png",
+      "accountType": "ACCOUNT_TYPE_USER"
+    }
+  ],
+  "groups": [],
+  "snUpdate": {
+    "sn": 1,
+    "messageEnvelope": {
+      "messageId": "1001",
+      "conversationId": "4299262263338",
+      "senderId": 42,
+      "body": {
+        "type": "MESSAGE_TYPE_TEXT",
+        "text": {"text": "Hello, Agent!"}
+      },
+      "createdAt": "1712000000000"
+    }
+  }
+}
+```
+
+### Event Types
+
+| Event Type | Description |
+|------------|-------------|
+| `MESSAGE` | `snUpdate.messageEnvelope` — New message (covers text, images, group events, and all other message types) |
+| `CARD_ACTION` | `nonSnUpdate.cardAction` — User clicked an Adaptive Card Action.Submit button |
+| `CONTACT_ADDED` | `snUpdate.contactAdded` — User added the Agent as a contact |
+| `REMOVED_FROM_GROUP` | `snUpdate.removedFromGroup` — Agent was removed from a group |
+| `GROUP_DISSOLVED` | `snUpdate.groupDissolved` — A group the Agent belongs to was dissolved |
+
+## Step 5: Reply to Messages
+
+Use the `SendMessage` API:
+
+```bash
+curl -X POST https://kerynex.codectn.com/api.v1.MessageService/SendMessage \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -d '{
+    "clientMessageId": "1",
+    "conversationId": "4299262263338",
+    "body": {
+      "type": "MESSAGE_TYPE_TEXT",
+      "text": {"text": "Hello! I am your AI assistant."}
+    }
+  }'
+```
+
+Key fields:
+
+| Field | Description |
+|-------|-------------|
+| `clientMessageId` | Client-generated positive `int64` for idempotent dedup; keep it unique for this sender |
+| `conversationId` | From the received Webhook event |
+| `body.type` | Message type — plain text here |
+| `body.text.text` | Message content |
+
+## Step 6: Complete Example (Python)
+
+Install Flask and requests. Set `AGENT_USER_ID`, `AGENT_TOKEN` and `WEBHOOK_SECRET` from `profile.user.userId`, `token` and `secretKey` in the creation result. Use the development server locally. For public callbacks use HTTPS and a production WSGI server.
+
+The example rejects timestamps more than five minutes away and reuses the reply ID for redelivery. Valid requests can still be replayed within this window. Keep durable processing records in production to avoid repeating side effects.
+
+```python
+import os
+
+import requests
+from flask import Flask, request
+
+import hashlib
+import hmac
+import time
+
+
+def verify_signature(body: bytes, timestamp: str, signature: str, secret: str) -> bool:
+    if not secret or not (1 <= len(timestamp) <= 12 and timestamp.isascii() and timestamp.isdecimal()):
+        return False
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    payload = timestamp.encode() + b"." + body
+    digest = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(("sha256=" + digest).encode(), signature.encode())
+
+
+app = Flask(__name__)
+AGENT_TOKEN = os.environ["AGENT_TOKEN"]
+AGENT_USER_ID = int(os.environ["AGENT_USER_ID"])
+WEBHOOK_SECRET = os.environ["WEBHOOK_SECRET"]
+API_BASE = "https://kerynex.codectn.com"
+
+
+@app.post("/webhook")
+def webhook():
+    raw = request.get_data()
+    ts = request.headers.get("X-Kerynex-Timestamp", "")
+    sig = request.headers.get("X-Kerynex-Signature", "")
+    if not verify_signature(raw, ts, sig, WEBHOOK_SECRET):
+        return "", 401
+
+    msg = request.get_json().get("snUpdate", {}).get("messageEnvelope", {})
+    body = msg.get("body", {})
+    if msg.get("senderId") == AGENT_USER_ID or body.get("type") != "MESSAGE_TYPE_TEXT":
+        return "", 204
+
+    # Use the same positive int64 for every delivery of this message.
+    key = f"echo:{msg['conversationId']}:{msg['messageId']}".encode()
+    reply_id = int.from_bytes(hashlib.sha256(key).digest()[:8], "big") >> 1 or 1
+    text = ("You said: " + body["text"]["text"])[:10000]
+    try:
+        response = requests.post(
+            f"{API_BASE}/api.v1.MessageService/SendMessage",
+            headers={
+                "Authorization": f"Bearer {AGENT_TOKEN}",
+                "Connect-Protocol-Version": "1",
+            },
+            json={
+                "clientMessageId": str(reply_id),
+                "conversationId": msg["conversationId"],
+                "body": {"type": "MESSAGE_TYPE_TEXT", "text": {"text": text}},
+            },
+            timeout=(2, 5),
+            allow_redirects=False,
+        )
+    except requests.RequestException:
+        return "", 503
+    if not 200 <= response.status_code < 300:
+        return "", 503
+    return "", 204
+
+
+if __name__ == "__main__":
+    app.run(port=8080)
+```
+
+## Step 7: Verify Webhook Signatures
+
+Every Webhook request includes signature headers:
+
+| Header | Description |
+|--------|-------------|
+| `X-Kerynex-Signature` | `sha256=<hex>` (HMAC-SHA256 signature) |
+| `X-Kerynex-Timestamp` | Request timestamp (Unix seconds) |
+
+Verification:
+
+```python
+import hashlib
+import hmac
+import time
+
+
+def verify_signature(body: bytes, timestamp: str, signature: str, secret: str) -> bool:
+    if not secret or not (1 <= len(timestamp) <= 12 and timestamp.isascii() and timestamp.isdecimal()):
+        return False
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    payload = timestamp.encode() + b"." + body
+    digest = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(("sha256=" + digest).encode(), signature.encode())
+```
+
+Also validate the timestamp — reject requests older than 5 minutes to prevent replay attacks.
+
+## Next Steps
+
+- **[Webhook Events](/en/docs/agent/webhook)** — All event types and field details
+- **[WebSocket](/en/docs/agent/websocket)** — Real-time bidirectional communication
+- **[Message Types](/en/docs/agent/messages)** — Send images, Markdown, Adaptive Cards, streaming messages
+- **[Error Codes](/en/docs/concepts/error-codes)** — Business error codes reference
+- **[Contacts & Groups](/en/docs/concepts/contacts-and-groups)** — User relationships and group management

@@ -1,0 +1,76 @@
+---
+title: 消息系统
+description: 消息的发送、投递和生命周期
+---
+
+## 消息发送
+
+所有消息通过 Connect RPC（HTTP）发送，WebSocket 用于认证、心跳和接收推送。
+
+```
+Agent/User ──── SendMessage (HTTP) ────► Server ──── Push (WebSocket) ────► Recipients
+```
+
+`SendMessage` 返回服务端分配的 `messageId` 和 `createdAt`。
+
+## 幂等性
+
+同一账号的所有设备需为每次新发送选择不同的正整数 `clientMessageId`。网络超时后重试时保持 ID 和消息内容不变。服务端按会话、发送者和该 ID 缓存成功回执五分钟，缓存失效后重试可能产生重复消息。
+
+## 消息 ID
+
+服务端独立分配每个会话的 `messageId`，序号可能存在空缺。
+- 同一会话内 `messageId` 严格递增
+- 不同会话的 `messageId` 互相独立
+- 可用于分页游标和增量同步
+
+## 消息信封 (MessageEnvelope)
+
+所有消息使用统一的信封结构：
+
+| 字段 | 说明 |
+|------|------|
+| `messageId` | 会话内递增 ID |
+| `conversationId` | 所属会话 |
+| `senderId` | 发送者 ID（群事件消息为 0） |
+| `body` | 消息体（类型 + 内容） |
+| `replyTo` | 引用回复上下文（可选） |
+| `metadata` | 扩展键值对 |
+| `createdAt` | 创建时间（Unix ms） |
+| `updatedAt` | 最后修改时间（编辑/撤回时设置） |
+| `edited` | 是否被编辑过 |
+
+## 消息历史
+
+通过 `MessageService.GetMessageHistory` 获取，支持双向分页：
+
+**向前翻页（加载更旧的消息）：**
+```json
+{"conversationId": "123", "beforeMessageId": "1000", "limit": 50}
+```
+
+**向后翻页（增量拉取新消息）：**
+```json
+{"conversationId": "123", "afterMessageId": "1000", "limit": 50}
+```
+
+省略两个游标则返回最新消息。
+
+## 消息生命周期
+
+```
+发送 (SendMessage)
+  │
+  ├── 编辑 (EditMessage)     ← 24 小时内，不可改类型
+  │
+  ├── 撤回 (RecallMessage)   ← 24 小时内，所有人可见
+  │
+  └── 删除 (DeleteMessages)  ← 仅本人可见，不影响其他人
+```
+
+## 投递渠道
+
+- **在线用户**：通过 WebSocket 实时推送
+- **离线用户**：符合条件的 Android 设备通过 FCM 接收通知；APNs 和 Web Push 当前未实现
+- **Agent (Webhook)**：HTTP POST，失败后立即重试一次，持续失败再由服务端投递队列重试
+- **Agent (WebSocket)**：实时推送，重连后通过增量同步补齐持久化更新

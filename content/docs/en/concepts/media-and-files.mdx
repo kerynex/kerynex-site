@@ -1,0 +1,56 @@
+---
+title: Media and files
+description: Upload attachments directly and download them with signed URLs
+---
+
+## Upload an attachment
+
+All files use the same direct upload flow. Message attachments can be up to 100 MiB. User and group avatars can be up to 5 MiB. Files must be nonempty and the server must have object storage enabled.
+
+1. Call `MediaService.PrepareUpload` with your login credentials. This example uses a 1 MiB PDF. Send its exact size in bytes.
+
+   ```json
+   {"fileName":"report.pdf","contentType":"application/pdf","purpose":"MEDIA_PURPOSE_MESSAGE","size":"1048576"}
+   ```
+
+2. Before `expiresAt`, PUT the raw file bytes to `uploadUrl` using the returned `headers`. Let the HTTP client set Content-Length from the known size. Never forward login tokens or cookies to storage or log signed URLs. If storage returns 429, use Retry-After or bounded exponential backoff with jitter while the signature is valid.
+3. After a successful PUT, call `MediaService.CompleteUpload` as the same account with the `sessionId` from step 1.
+
+   ```json
+   {"sessionId":"<sessionId>"}
+   ```
+
+4. Use `file.fileId` from the response when sending the message. For avatars, choose the matching avatar purpose and read `file.publicUrl` after completion. Message attachments remain private.
+
+## Download an attachment
+
+The uploader or a reader with access to a referencing message calls `MediaService.GetDownloadURL` with login credentials.
+
+```json
+{"fileId":"<fileId>"}
+```
+
+Download from the returned `url`. The URL expires after five minutes. The `expiresAt` value is a Unix timestamp in milliseconds. Request another URL after expiry. Access changes cannot retract copies already downloaded.
+
+## Media Purposes
+
+| Purpose | Description |
+|---------|-------------|
+| `MEDIA_PURPOSE_AVATAR` | User avatar |
+| `MEDIA_PURPOSE_GROUP_AVATAR` | Group avatar |
+| `MEDIA_PURPOSE_MESSAGE` | Message attachment |
+
+## MediaFileInfo Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `fileId` | string | Unique file identifier |
+| `fileName` | string | Original filename |
+| `contentType` | string | MIME type |
+| `size` | int64 | File size in bytes |
+| `checksum` | string | SHA256 hash |
+| `width` | int32 | Image/video width (if applicable) |
+| `height` | int32 | Image/video height (if applicable) |
+| `durationMs` | int64 | Audio/video duration (if applicable) |
+| `thumbnailFileId` | string | Thumbnail file ID (if applicable) |
+| `publicUrl` | string | Permanent public URL (avatars only) |

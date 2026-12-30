@@ -1,0 +1,49 @@
+name: Verify and package
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: kerynex-site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: kerynex-site
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: kerynex-proto
+          repository: kerynex/kerynex-proto
+          ref: v0.1.0
+      - uses: bufbuild/buf-setup-action@v1
+        with:
+          version: '1.76.0'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '10.18.3'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: kerynex-site/pnpm-lock.yaml
+      - name: Install locked dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Generate, check and build
+        run: |
+          pnpm gen
+          pnpm exec vitest run
+          pnpm build

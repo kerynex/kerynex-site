@@ -1,0 +1,56 @@
+---
+title: 媒体与文件
+description: 通过签名地址直接上传和下载附件
+---
+
+## 上传附件
+
+所有文件使用同一套直传流程。消息附件最大 100 MiB，个人头像和群头像最大 5 MiB，文件不能为空。服务端必须启用对象存储。
+
+1. 带上登录凭据调用 `MediaService.PrepareUpload`。以下示例假设 PDF 恰好为 1 MiB，实际请求必须填入文件的精确字节数。
+
+   ```json
+   {"fileName":"report.pdf","contentType":"application/pdf","purpose":"MEDIA_PURPOSE_MESSAGE","size":"1048576"}
+   ```
+
+2. 在返回的 `expiresAt` 之前，向 `uploadUrl` 发起一次 HTTP PUT，带上返回的 `headers`，请求体为原始文件字节。让 HTTP 客户端根据已知长度设置 Content-Length。不要转发登录令牌、Cookie，也不要记录签名地址。如存储端返回 429，在签名有效期内按 Retry-After 或带抖动的指数退避有限重试。
+3. PUT 成功后，用原账号调用 `MediaService.CompleteUpload`，传入第一步的 `sessionId`。
+
+   ```json
+   {"sessionId":"<sessionId>"}
+   ```
+
+4. 使用响应里的 `file.fileId` 发送消息。头像使用对应头像用途，完成后可从 `file.publicUrl` 读取公开地址。消息附件保持私有。
+
+## 下载附件
+
+上传者或可见消息的读者使用登录凭据调用 `MediaService.GetDownloadURL`。
+
+```json
+{"fileId":"<fileId>"}
+```
+
+使用返回的 `url` 下载文件。地址有效期为五分钟，`expiresAt` 为 Unix 毫秒时间戳。过期后重新申请。已下载的副本无法远程撤回。
+
+## 媒体用途
+
+| 用途 | 说明 |
+|------|------|
+| `MEDIA_PURPOSE_AVATAR` | 用户头像 |
+| `MEDIA_PURPOSE_GROUP_AVATAR` | 群头像 |
+| `MEDIA_PURPOSE_MESSAGE` | 消息附件 |
+
+## MediaFileInfo 字段
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `fileId` | string | 文件唯一标识 |
+| `fileName` | string | 原始文件名 |
+| `contentType` | string | MIME 类型 |
+| `size` | int64 | 文件大小（字节） |
+| `checksum` | string | SHA256 校验和 |
+| `width` | int32 | 图片/视频宽度（如适用） |
+| `height` | int32 | 图片/视频高度（如适用） |
+| `durationMs` | int64 | 音频/视频时长（如适用） |
+| `thumbnailFileId` | string | 缩略图文件 ID（如适用） |
+| `publicUrl` | string | 永久公开 URL（仅头像） |

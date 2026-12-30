@@ -1,0 +1,90 @@
+---
+title: Sync Mechanism
+description: Sequence-number based incremental state synchronization
+---
+
+Kerynex uses sequence numbers to sync persisted updates incrementally.
+
+## Update Stream
+
+Each user or Agent has a separate stream. Each `SnUpdate` carries a monotonically increasing `sn`.
+
+Update types include:
+- New/edited messages
+- Friend requests (sent, accepted, rejected)
+- Contact changes (added, deleted, alias updated)
+- Block/unblock
+- Conversation actions (mute, delete)
+- Read receipts
+- Group events (kicked, dissolved)
+- Agent status changes
+
+## Sync Flow
+
+### Initial Sync
+
+On first connection:
+
+```
+1. GetCurrentState → Get server's latest sn
+2. ListConversations → Pull full conversation list
+3. ListContacts → Pull contact list
+4. Record sn as local baseline
+```
+
+### Incremental Sync
+
+On reconnect or when a gap is detected:
+
+```
+GetDifference(sn: local_sn) → Get all updates after local_sn
+```
+
+Response fields:
+
+| Field | Description |
+|-------|-------------|
+| `updates` | Update list (ordered by sn) |
+| `sn` | New sn after applying all updates |
+| `hasMore` | More updates remain (continue fetching) |
+| `updateTooLong` | Gap too large, full resync required |
+
+### Gap Detection
+
+Compare sequence numbers only for `SnUpdate`. Ignore updates already applied. Save progress after applying the next contiguous update. For a gap, call `GetDifference` from the last saved position and continue while `hasMore` is true. Repeat the initial sync if `updateTooLong` is set.
+
+```
+Received sn=5, local sn=3 → Gap! → GetDifference(sn: 3)
+```
+
+## SnUpdate Structure
+
+Each `SnUpdate` contains `sn` and a `oneof update` field with the event payload:
+
+```json
+{
+  "sn": 42,
+  "messageEnvelope": {
+    "messageId": "1001",
+    "conversationId": "4299262263338",
+    "senderId": 42,
+    "body": {"type": "MESSAGE_TYPE_TEXT", "text": {"text": "Hello!"}}
+  }
+}
+```
+
+## NonSnUpdate
+
+Some real-time events are not assigned an sn and are not persisted:
+
+- Streaming message deltas (StreamContent)
+- Card action answers (CardActionAnswer)
+
+`GetDifference` cannot replay transient events. Use `GetMessage` to fetch the final stored message.
+
+## Agent Sync
+
+Agents typically do not need full sync. Recommended approach:
+
+- **Webhook mode**: Process each event independently, no sn state needed
+- In **WebSocket mode**, call `GetDifference` on reconnect to recover persisted updates.

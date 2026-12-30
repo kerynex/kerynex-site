@@ -1,0 +1,244 @@
+---
+title: Agent 快速上手
+description: 10 分钟创建你的第一个 Kerynex Agent
+---
+
+本指南将带你从零开始创建一个能接收消息并自动回复的 Agent。完成后你将拥有一个可以在 Kerynex 中与用户对话的 Bot。
+
+## 第一步 创建 Agent
+
+先登录 Kerynex。以普通用户身份调用 `AgentService.CreateAgent`，选择尚未占用的用户名。下面的 `USER_TOKEN` 是当前用户在目标服务上的访问令牌。若使用自建服务，请先将本页所有 API 示例中的域名改为自己的域名。不要在其他服务上使用这个令牌。
+
+```bash
+curl -fsS https://kerynex.codectn.com/api.v1.AgentService/CreateAgent \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  -d '{"username":"weather_bot","name":"Weather Bot"}'
+```
+
+响应中的 `profile` 包含 Agent 的信息。安全保存只返回一次的 `token` 与 `secretKey`，不要将响应写入日志。下文把 `token` 称为 `AGENT_TOKEN`，`secretKey` 用于校验 Webhook 签名。将示例中的 Agent ID 替换成创建结果中的实际值。如令牌丢失，所有者可调用 `AgentService.RegenerateAgentToken`，原令牌将失效。
+
+## 第二步：验证 Token 可用
+
+调用 `UserService.GetProfile` 确认 Agent 身份：
+
+```bash
+curl -X POST https://kerynex.codectn.com/api.v1.UserService/GetProfile \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -d '{}'
+```
+
+成功返回 Agent 的 `profile.userId`、`profile.nickname` 等信息，说明 Token 有效。
+
+## 第三步：配置事件接收
+
+Agent 有两种接收事件的方式，二选一。
+
+### 方式一：Webhook（推荐入门）
+
+以所有者的用户令牌调用配置接口。
+
+```bash
+curl -X POST https://kerynex.codectn.com/api.v1.AgentService/SetAgentConfig \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $USER_TOKEN" \
+  -d '{"agentUserId": 1001, "deliveryMode": "AGENT_DELIVERY_MODE_WEBHOOK", "webhookUrl": "https://webhook.example.com/webhook"}'
+```
+
+`SetAgentConfig` 返回空响应，不会修改 Secret。签名校验应使用创建 Agent 时返回的 Webhook Secret；如需轮换，调用 `AgentService.RegenerateAgentSecretKey` 并妥善保存新返回值。
+
+### 方式二：WebSocket
+
+适合需要低延迟或无法暴露公网端点的场景。详见 [WebSocket 接入](/docs/agent/websocket)。
+
+## 第四步：处理 Webhook 事件
+
+Kerynex 发送的 Webhook 请求体是 JSON 格式的 `Update`：
+
+```json
+{
+  "users": [
+    {
+      "userId": 42,
+      "username": "alice",
+      "nickname": "Alice",
+      "avatarUrl": "https://example.com/avatar.png",
+      "accountType": "ACCOUNT_TYPE_USER"
+    }
+  ],
+  "groups": [],
+  "snUpdate": {
+    "sn": 1,
+    "messageEnvelope": {
+      "messageId": "1001",
+      "conversationId": "4299262263338",
+      "senderId": 42,
+      "body": {
+        "type": "MESSAGE_TYPE_TEXT",
+        "text": {
+          "text": "Hello, Agent!"
+        }
+      },
+      "createdAt": "1712000000000"
+    }
+  }
+}
+```
+
+### 事件类型
+
+| 事件类型 | 说明 |
+|----------|------|
+| `MESSAGE` | `snUpdate.messageEnvelope` — 收到新消息（包括文本、图片、群事件等所有消息类型） |
+| `CARD_ACTION` | `nonSnUpdate.cardAction` — 用户点击了 Adaptive Card 的 Action.Submit 按钮 |
+| `CONTACT_ADDED` | `snUpdate.contactAdded` — 用户将 Agent 添加为联系人 |
+| `REMOVED_FROM_GROUP` | `snUpdate.removedFromGroup` — Agent 被移出群组 |
+| `GROUP_DISSOLVED` | `snUpdate.groupDissolved` — Agent 所在的群组被解散 |
+
+## 第五步：回复消息
+
+收到消息后，使用 `SendMessage` API 回复：
+
+```bash
+curl -X POST https://kerynex.codectn.com/api.v1.MessageService/SendMessage \
+  -H "Content-Type: application/json" \
+  -H "Connect-Protocol-Version: 1" \
+  -H "Authorization: Bearer $AGENT_TOKEN" \
+  -d '{
+    "clientMessageId": "1",
+    "conversationId": "4299262263338",
+    "body": {
+      "type": "MESSAGE_TYPE_TEXT",
+      "text": {
+        "text": "Hello! I am your AI assistant."
+      }
+    }
+  }'
+```
+
+关键字段说明：
+
+| 字段 | 说明 |
+|------|------|
+| `clientMessageId` | 客户端生成的正 `int64`，用于幂等去重；同一发送方必须保持唯一 |
+| `conversationId` | 从收到的 Webhook 事件中获取 |
+| `body.type` | 消息类型，这里是纯文本 |
+| `body.text.text` | 消息内容 |
+
+## 第六步：完整示例（Python）
+
+安装 Flask 和 requests。将创建结果的 `profile.user.userId`、`token` 和 `secretKey` 分别设置为 `AGENT_USER_ID`、`AGENT_TOKEN` 和 `WEBHOOK_SECRET`。开发服务器仅供本地调试，公网接收回调时请使用 HTTPS 和生产用 WSGI 服务。
+
+示例拒绝时间偏差超过五分钟的请求，同一消息重投时复用发送 ID。签名校验无法阻止时间窗口内的重放。生产环境请持久化处理记录，避免重复执行操作。
+
+```python
+import os
+
+import requests
+from flask import Flask, request
+
+import hashlib
+import hmac
+import time
+
+
+def verify_signature(body: bytes, timestamp: str, signature: str, secret: str) -> bool:
+    if not secret or not (1 <= len(timestamp) <= 12 and timestamp.isascii() and timestamp.isdecimal()):
+        return False
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    payload = timestamp.encode() + b"." + body
+    digest = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(("sha256=" + digest).encode(), signature.encode())
+
+
+app = Flask(__name__)
+AGENT_TOKEN = os.environ["AGENT_TOKEN"]
+AGENT_USER_ID = int(os.environ["AGENT_USER_ID"])
+WEBHOOK_SECRET = os.environ["WEBHOOK_SECRET"]
+API_BASE = "https://kerynex.codectn.com"
+
+
+@app.post("/webhook")
+def webhook():
+    raw = request.get_data()
+    ts = request.headers.get("X-Kerynex-Timestamp", "")
+    sig = request.headers.get("X-Kerynex-Signature", "")
+    if not verify_signature(raw, ts, sig, WEBHOOK_SECRET):
+        return "", 401
+
+    msg = request.get_json().get("snUpdate", {}).get("messageEnvelope", {})
+    body = msg.get("body", {})
+    if msg.get("senderId") == AGENT_USER_ID or body.get("type") != "MESSAGE_TYPE_TEXT":
+        return "", 204
+
+    # Use the same positive int64 for every delivery of this message.
+    key = f"echo:{msg['conversationId']}:{msg['messageId']}".encode()
+    reply_id = int.from_bytes(hashlib.sha256(key).digest()[:8], "big") >> 1 or 1
+    text = ("You said: " + body["text"]["text"])[:10000]
+    try:
+        response = requests.post(
+            f"{API_BASE}/api.v1.MessageService/SendMessage",
+            headers={
+                "Authorization": f"Bearer {AGENT_TOKEN}",
+                "Connect-Protocol-Version": "1",
+            },
+            json={
+                "clientMessageId": str(reply_id),
+                "conversationId": msg["conversationId"],
+                "body": {"type": "MESSAGE_TYPE_TEXT", "text": {"text": text}},
+            },
+            timeout=(2, 5),
+            allow_redirects=False,
+        )
+    except requests.RequestException:
+        return "", 503
+    if not 200 <= response.status_code < 300:
+        return "", 503
+    return "", 204
+
+
+if __name__ == "__main__":
+    app.run(port=8080)
+```
+
+## 第七步：验证 Webhook 签名
+
+每个 Webhook 请求都包含签名 Header：
+
+| Header | 说明 |
+|--------|------|
+| `X-Kerynex-Signature` | `sha256=<hex>`（HMAC-SHA256 签名） |
+| `X-Kerynex-Timestamp` | 请求时间戳（Unix 秒） |
+
+验证逻辑：
+
+```python
+import hashlib
+import hmac
+import time
+
+
+def verify_signature(body: bytes, timestamp: str, signature: str, secret: str) -> bool:
+    if not secret or not (1 <= len(timestamp) <= 12 and timestamp.isascii() and timestamp.isdecimal()):
+        return False
+    if abs(time.time() - int(timestamp)) > 300:
+        return False
+    payload = timestamp.encode() + b"." + body
+    digest = hmac.new(secret.encode(), payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(("sha256=" + digest).encode(), signature.encode())
+```
+
+建议同时校验时间戳，拒绝超过 5 分钟的请求以防重放攻击。
+
+## 下一步
+
+- **[Webhook 事件详解](/docs/agent/webhook)** — 所有事件类型和字段说明
+- **[WebSocket 接入](/docs/agent/websocket)** — 实时双向通讯
+- **[消息类型](/docs/agent/messages)** — 发送图片、Markdown、Adaptive Card、流式消息
+- **[错误码参考](/docs/concepts/error-codes)** — 业务错误码完整参考
+- **[联系人与群组](/docs/concepts/contacts-and-groups)** — 用户关系和群组管理

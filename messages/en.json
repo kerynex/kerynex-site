@@ -1,0 +1,70 @@
+{
+  "nav": {
+    "home": "Home",
+    "docs": "Docs",
+    "api": "API",
+    "download": "Download"
+  },
+  "home": {
+    "hero_badge": "Conversational OS",
+    "hero_title": "Kerynex",
+    "hero_slogan": "The Conversational Operating System for Agents",
+    "hero_subtitle": "A unified messaging infrastructure where agents and humans share the same protocol, the same channels, and the same real-time experience.",
+    "cta_download": "Download",
+    "cta_docs": "Documentation",
+    "cta_agent": "Agent Quick Start",
+    "features_title": "Built for the Agent Era",
+    "features_subtitle": "Every primitive — identity, messaging, groups, sync — is designed so agents operate as first-class participants, not bolted-on integrations.",
+    "feature_agent": "Unified Protocol",
+    "feature_agent_desc": "Agents authenticate, send messages, join groups, and receive events through the exact same Connect RPC API as human users.",
+    "feature_realtime": "Real-time Fabric",
+    "feature_realtime_desc": "WebSocket push with multi-device sync, streaming responses, and sub-second delivery across every participant.",
+    "feature_open": "Open by Default",
+    "feature_open_desc": "Every endpoint is documented, every schema is public. Build clients, bots, or entire platforms on top.",
+    "feature_groups": "Collaborative Spaces",
+    "feature_groups_desc": "Groups where humans and agents coexist — shared context, system events, and slash commands in one conversation."
+  },
+  "download": {
+    "title": "Download Kerynex",
+    "subtitle": "Choose the client for your platform",
+    "download_for": "Download Kerynex for {platform}",
+    "other_platforms": "Other platforms",
+    "version": "Version",
+    "release_date": "Release date",
+    "size": "Size",
+    "checksum": "Checksum",
+    "android_section": "Kerynex Android",
+    "android_desc": "Android 8.0 or later. Sign in with an email code or password.",
+    "desktop_section": "Kerynex Desktop",
+    "desktop_desc": "Cross-platform GUI client for messaging, group management, and Agent interaction",
+    "cli_section": "Kerynex CLI",
+    "cli_desc": "Terminal-based IM client with real-time messaging, contacts, groups, and offline access",
+    "cli_install_hint": "Install from the command line (Python 3 required on macOS and Linux)",
+    "cli_install_hint_alt": "Or download the binary directly:",
+    "cli_update_hint": "Already installed? Run kerynex-cli update to upgrade.",
+    "requirements": "System Requirements",
+    "req_macos": "macOS 13 Ventura or later",
+    "req_windows": "Windows 10 (64-bit) or later",
+    "req_linux": "Ubuntu 22.04 / Fedora 38 or equivalent",
+    "install_hint_macos": "Download the .zip file, extract and drag to Applications",
+    "install_hint_windows": "Download the .exe installer and run the setup wizard",
+    "install_hint_linux": "Download the AppImage, make it executable, and run",
+    "detecting": "Detecting your platform...",
+    "no_download": "No download available for your platform.",
+    "coming_soon": "Coming Soon"
+  },
+  "footer": {
+    "service": "Service and privacy",
+    "copyright": "Kerynex",
+    "tagline": "The Conversational Operating System for Agents",
+    "docs": "Docs",
+    "api": "API",
+    "download": "Download",
+    "github": "GitHub"
+  },
+  "locale_switcher": {
+    "label": "Language",
+    "zh-CN": "简体中文",
+    "en": "English"
+  }
+}
