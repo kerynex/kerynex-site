@@ -48,7 +48,7 @@ For standalone deployment, copy `public/` and `.next/static/` into the matching 
 
 ## Downloads and deployment
 
-Set `RELEASES_BASE_URL` for remote release manifests. The channel in `RELEASE_CHANNEL` defaults to `stable`. The download page falls back to local manifests if no remote is configured or retrieval fails. Verify the site domain, installer URLs and available assets before publication.
+The download page and stable update endpoints read `cli.json`, `desktop.json` and `android.json` from the corresponding GitHub Releases. The cache revalidates every five minutes. Downloads link directly to versioned GitHub assets. If a manifest is unavailable, the site falls back to local metadata and keeps the GitHub Releases links. To use a separate manifest service, set `RELEASES_BASE_URL` and `RELEASE_CHANNEL` (default `stable`). Avoid pointing the base URL back at this site.
 
 ## Repository guide
 
@@ -60,6 +60,10 @@ Set `RELEASES_BASE_URL` for remote release manifests. The channel in `RELEASE_CH
 | [`scripts/`](scripts/) | Protocol data and documentation generators |
 | [`lib/install-scripts/`](lib/install-scripts/) | Installer templates |
 | [`public/releases/`](public/releases/) | Local release manifests |
+
+## Releases
+
+Push a new stable `vMAJOR.MINOR.PATCH` tag to publish a [GitHub Release](https://github.com/kerynex/kerynex-site/releases) after the [workflow](.github/workflows/verify.yml) passes. This publishes the website source. Deployments are managed separately.
 
 ## Community
 

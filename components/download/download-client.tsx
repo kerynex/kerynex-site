@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { detectPlatform, type PlatformInfo } from "@/lib/platform";
 
-import type { ReleaseAsset, ProductRelease } from "@/lib/releases";
+import { githubReleases, type Product, type ReleaseAsset, type ProductRelease } from "@/lib/releases";
 
 const PLATFORM_LABELS: Record<string, string> = {
   android: "Android",
@@ -57,6 +57,7 @@ export function DownloadClient({ desktop, cli, android }: Record<"desktop" | "cl
         icon={<Monitor className="h-4 w-4" />}
         title={t("desktop_section")}
         desc={t("desktop_desc")}
+        product="desktop"
         release={desktop}
         detected={detected}
         locale={locale}
@@ -68,6 +69,7 @@ export function DownloadClient({ desktop, cli, android }: Record<"desktop" | "cl
           icon={<Smartphone className="h-4 w-4" />}
           title={t("android_section")}
           desc={t("android_desc")}
+          product="android"
           release={android}
           detected={{ platform: "android", arch: "universal" }}
           locale={locale}
@@ -107,6 +109,7 @@ export function DownloadClient({ desktop, cli, android }: Record<"desktop" | "cl
           icon={<Download className="h-4 w-4" />}
           title={t("cli_install_hint_alt")}
           desc=""
+          product="cli"
           release={cli}
           detected={detected}
           locale={locale}
@@ -114,6 +117,13 @@ export function DownloadClient({ desktop, cli, android }: Record<"desktop" | "cl
           hideVersion
         />
       </section>
+
+      <p className="mx-auto mb-10 px-6 text-center text-sm">
+        <a className="text-primary underline-offset-4 hover:underline" href="https://github.com/kerynex/kerynex-server/releases/latest">
+          {t("server_releases")} ↗
+        </a>
+        <span className="mt-2 block text-xs text-muted-foreground">{t("server_verification")}</span>
+      </p>
 
       {/* System requirements */}
       <RequirementsSection t={t} />
@@ -129,6 +139,7 @@ function ProductSection({
   icon,
   title,
   desc,
+  product,
   release,
   detected,
   locale,
@@ -138,12 +149,14 @@ function ProductSection({
   icon: React.ReactNode;
   title: string;
   desc: string;
+  product: Product;
   release: ProductRelease;
   detected: PlatformInfo | null;
   locale: string;
   t: T;
   hideVersion?: boolean;
 }) {
+  const ambiguousMac = detected?.platform === "macos" && ["universal", "unknown"].includes(detected.arch);
   const matched = detected
     ? release.assets.find(
         (r) => r.platform === detected.platform && (r.arch === detected.arch || r.arch === "universal"),
@@ -173,10 +186,19 @@ function ProductSection({
         )}
       </div>
 
+      <div className="mt-3 text-center text-sm">
+        <a className="font-medium text-primary underline-offset-4 hover:underline" href={githubReleases(product)}>
+          {t("github_releases")} ↗
+        </a>
+        {release.assets.length > 0 && (
+          <p className="mt-2 text-xs text-muted-foreground">{t(product === "desktop" ? "desktop_signing" : product === "android" ? "android_signing" : "cli_signing")}</p>
+        )}
+      </div>
+
       {/* Primary download button */}
       <div className="mt-6 flex flex-col items-center gap-3">
         {release.assets.length === 0 ? (
-          <span className="text-sm text-muted-foreground">{t("coming_soon")}</span>
+          <span className="text-sm text-muted-foreground">{t("source_hint")}</span>
         ) : !detected ? (
           <div className="flex h-14 items-center gap-3 text-sm text-muted-foreground">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
@@ -208,7 +230,7 @@ function ProductSection({
             </div>
           )
         ) : (
-          <div className="flex h-14 items-center gap-3 text-sm text-muted-foreground">{t("no_download")}</div>
+          <div className="flex h-14 items-center gap-3 text-sm text-muted-foreground">{ambiguousMac ? t("choose_mac") : t("no_download")}</div>
         )}
       </div>
 
@@ -323,7 +345,7 @@ function AssetCard({ asset }: { asset: ReleaseAsset }) {
       <span className="text-muted-foreground">
         {PLATFORM_ICONS[asset.platform] || <Download className="h-4 w-4" />}
       </span>
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         <span className="font-medium">{PLATFORM_LABELS[asset.platform] || asset.platform}</span>
         <span className="ml-1.5 text-muted-foreground/60">({asset.arch})</span>
         <code className="mt-1 block break-all text-[10px] text-muted-foreground">SHA-256 {asset.checksum_sha256}</code>

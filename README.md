@@ -48,7 +48,7 @@ pnpm start --hostname localhost
 
 ## 下载与部署
 
-`RELEASES_BASE_URL` 指定下载清单的基地址，`RELEASE_CHANNEL` 默认为 `stable`。下载页在未配置远程地址或读取失败时使用本地清单。发布前核对站点域名、安装脚本的下载地址和实际可用的资源。
+下载页与稳定版更新接口默认读取各客户端 GitHub Release 的 `cli.json`、`desktop.json` 和 `android.json`，每五分钟重新验证缓存。下载链接直达相应版本的 GitHub 附件。清单不可用时使用本地清单，页面保留 GitHub 发布入口。自建分发服务可设置 `RELEASES_BASE_URL` 和 `RELEASE_CHANNEL`（默认 `stable`）。基地址应指向独立清单服务，避免循环请求。
 
 ## 源码导览
 
@@ -60,6 +60,10 @@ pnpm start --hostname localhost
 | [`scripts/`](scripts/) | 协议数据和文档索引生成 |
 | [`lib/install-scripts/`](lib/install-scripts/) | 安装脚本模板 |
 | [`public/releases/`](public/releases/) | 本地下载清单 |
+
+## 版本发布
+
+维护者推送新的稳定标签 `vMAJOR.MINOR.PATCH` 后，[工作流](.github/workflows/verify.yml)会在检查通过后创建 [GitHub Release](https://github.com/kerynex/kerynex-site/releases)。发布站点源码。部署与打标签相互独立。
 
 ## 参与项目
 

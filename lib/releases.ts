@@ -53,3 +53,30 @@ export function metadataURL(product: Product, base: string, channel: string) {
   }
   return base.replace(/\/$/, "") + "/" + product + "/channels/" + channel + "/" + product + ".json";
 }
+
+export function githubReleases(product: Product) {
+  return `https://github.com/kerynex/kerynex-${product}/releases`;
+}
+
+// A manifest may only link back to the same product, version and target.
+export function parseGitHubRelease(product: Product, value: unknown): ProductRelease {
+  const release = parseRelease(product, value);
+  const { version } = release;
+  if (!release.assets.length) throw new Error("Missing GitHub assets");
+  for (const asset of release.assets) {
+    const { platform, arch } = asset;
+    const desktop: Record<string, string> = {
+      "macos/arm64": `kerynex-desktop-${version}-arm64.dmg`,
+      "macos/x86_64": `kerynex-desktop-${version}-x64.dmg`,
+      "linux/x86_64": `kerynex-desktop-${version}-x64.AppImage`,
+      "windows/x86_64": `kerynex-desktop-Setup-${version}.exe`,
+    };
+    const name = product === "android" ? `kerynex-android-${version}.apk`
+      : product === "desktop" ? desktop[`${platform}/${arch}`]
+      : `kerynex-cli-${version}-${platform}-${arch}.${platform === "windows" ? "zip" : "tar.gz"}`;
+    if (!asset.available || !name || asset.download_url !== `${githubReleases(product)}/download/v${version}/${name}`) {
+      throw new Error("Unexpected GitHub release asset");
+    }
+  }
+  return release;
+}

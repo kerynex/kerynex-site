@@ -1,8 +1,7 @@
-import manifest from "@/public/releases/android.json";
-import { parseRelease } from "@/lib/releases";
+import { availableRelease } from "@/lib/available-release";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export function GET() {
-  return Response.json(parseRelease("android", manifest));
+export async function GET() {
+  return Response.json(await availableRelease("android"));
 }
