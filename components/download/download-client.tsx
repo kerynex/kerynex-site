@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { detectPlatform, type PlatformInfo } from "@/lib/platform";
 
+import type { serverDownloads } from "@/lib/server-release";
 import { githubReleases, type Product, type ReleaseAsset, type ProductRelease } from "@/lib/releases";
 
 const PLATFORM_LABELS: Record<string, string> = {
@@ -35,7 +36,11 @@ function formatDate(dateStr: string, locale: string): string {
   });
 }
 
-export function DownloadClient({ desktop, cli, android }: Record<"desktop" | "cli" | "android", ProductRelease>) {
+type DownloadProps = Record<"desktop" | "cli" | "android", ProductRelease> & {
+  server: ReturnType<typeof serverDownloads>;
+};
+
+export function DownloadClient({ desktop, cli, android, server }: DownloadProps) {
   const t = useTranslations("download");
   const locale = useLocale();
   const [detected, setDetected] = useState<PlatformInfo | null>(null);
@@ -119,6 +124,17 @@ export function DownloadClient({ desktop, cli, android }: Record<"desktop" | "cl
       </section>
 
       <p className="mx-auto mb-10 px-6 text-center text-sm">
+        {server && (
+          <span className="mb-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <a className="inline-flex items-center gap-2 font-medium text-primary hover:underline" href={server.archive}>
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Kerynex Server v{server.version} · Linux x86_64 (.tar.gz)
+            </a>
+            <a className="text-primary underline-offset-4 hover:underline" href={server.checksums}>
+              SHA256SUMS
+            </a>
+          </span>
+        )}
         <a className="text-primary underline-offset-4 hover:underline" href="https://github.com/kerynex/kerynex-server/releases/latest">
           {t("server_releases")} ↗
         </a>
