@@ -34,6 +34,7 @@ Agent/User ──── SendMessage (HTTP) ────► Server ──── P
 | `conversationId` | 所属会话 |
 | `senderId` | 发送者 ID（群事件消息为 0） |
 | `body` | 消息体（类型 + 内容） |
+| `threadRootId` | [话题](./threads)根消息的 ID，仅回复携带 |
 | `replyTo` | 引用回复上下文（可选） |
 | `metadata` | 扩展键值对 |
 | `createdAt` | 创建时间（Unix ms） |

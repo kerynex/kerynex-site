@@ -4,6 +4,7 @@
     "authentication",
     "conversations",
     "message-system",
+    "threads",
     "contacts-and-groups",
     "media-and-files",
     "sync",

@@ -1,0 +1,45 @@
+---
+title: 话题与阅读位置
+description: 精确回复一条消息，在会话和话题之间切换
+---
+
+> 本页对应开发分支。使用同一版本的协议、服务端和客户端进行验证，公开发行版可能尚未包含这些功能。
+
+## 针对一条回复继续讨论
+
+在会话 42 中，101 提出问题，102 回复 101，103 是无关消息。要继续讨论 102 的方案，在桌面端或 Android 选择 102 的「回复」。CLI 使用 `/reply 102 采用第二个方案`。客户端调用 `MessageService.SendMessage` 时只指定直接目标。
+
+```json
+{
+  "conversationId": "42",
+  "clientMessageId": "901",
+  "replyToMessageId": "102",
+  "body": {"type": "MESSAGE_TYPE_TEXT", "text": {"text": "Ship the second option."}}
+}
+```
+
+假设回执返回 104。104 的 `replyTo.messageId` 是 102，`threadRootId` 是 101。105 可以直接回复 101。两个分支在同一个话题平铺展示，所有人仍能在会话时间线看到新回复。每条消息只发送一次。
+
+## 浏览话题
+
+桌面端在右侧打开「查看话题」，Android 打开详情并在返回时保留会话位置。CLI 输入 `/thread 104` 或 `/thread 101`，用 PgUp 加载历史，输入 `/back` 返回。话题内直接输入默认回复根消息。要针对具体回复，选择该消息作为目标。CLI 也可以使用 `/reply 104 /file ./notes.txt`。
+
+`MessageService.GetThreadHistory` 需要会话 ID 和根消息 ID。首次读取省略游标，按 ID 降序返回回复。以下请求读取 105 之前的 104、102，根消息 101 单独返回。
+
+```json
+{"conversationId":"42","threadRootId":"101","beforeMessageId":"105","limit":50}
+```
+
+向前翻页使用最小回复 ID 作为 `beforeMessageId`。增量拉取使用最大回复 ID 作为 `afterMessageId`，显式传入字符串 `"0"` 从最早一条开始。两个方向均不包含游标，不能同时设置。按 `hasMore` 继续。
+
+权限随会话和当前账号变化。根消息可能不可见，其他可见回复仍可返回。引用预览可能缺失，禁止用其他账号的缓存补齐。引用已撤回或不可见时，选择另一条可见消息再回复。Agent 通过 Go SDK 的 `GetThreadHistory` 查询上下文，用 `StartReplyStream` 指定直接目标。
+
+## 进入会话时的已读位置
+
+假设上次读到 100，随后群内收到 200 条连续回复。进入会话时先保存旧位置供滚动，再把当时的末尾 300 上报给 `ConversationService.MarkAsRead`。
+
+```json
+{"conversationId":"42","upToMessageId":"300"}
+```
+
+未读从 200 归零。没有滚完就切换会话也不会恢复未读。离开后收到 301 会产生一条新未读。单独查询话题、加载历史和后台同步不改变已读位置。未读沿用会话内消息 ID 差值估算，序号空缺时可能与可见行数不同。

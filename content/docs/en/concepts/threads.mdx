@@ -1,0 +1,45 @@
+---
+title: Threads and read position
+description: Reply to a specific message and move between a conversation and its threads
+---
+
+> This guide covers development builds. Use matching protocol, server and client revisions. Published releases may lack these features.
+
+## Reply to a reply
+
+In conversation 42, message 101 asks a question, 102 replies to 101, and 103 is unrelated. Select Reply on 102 in the desktop or Android app. In the CLI, enter `/reply 102 Ship the second option.` Only the immediate target goes into `MessageService.SendMessage`.
+
+```json
+{
+  "conversationId": "42",
+  "clientMessageId": "901",
+  "replyToMessageId": "102",
+  "body": {"type": "MESSAGE_TYPE_TEXT", "text": {"text": "Ship the second option."}}
+}
+```
+
+If the server assigns 104, its `replyTo.messageId` is 102 and its `threadRootId` is 101. Message 105 can reply directly to 101. Both branches appear in one flat thread. Everyone still sees new replies on the main timeline, with one copy of each message.
+
+## Browse a thread
+
+Choose View thread to open the desktop sidebar or Android detail page. Returning preserves the conversation position. In the CLI, enter `/thread 104` or `/thread 101`, use PgUp for history and `/back` to return. A plain message in the thread replies to its root. Choose a specific reply to target it instead. The CLI also accepts `/reply 104 /file ./notes.txt`.
+
+Pass the conversation and root IDs to `MessageService.GetThreadHistory`. Omit the cursor for the latest replies, sorted by descending ID. This example loads 104 and 102 before 105. The root 101 is a separate field.
+
+```json
+{"conversationId":"42","threadRootId":"101","beforeMessageId":"105","limit":50}
+```
+
+Use the smallest reply ID for `beforeMessageId` or the largest for `afterMessageId`. An explicit `"0"` after cursor starts at the earliest reply. Both cursors are exclusive. Use one at a time and check `hasMore`.
+
+A hidden root may be absent while other replies remain visible. Never fill a missing preview from another account. If the target becomes unavailable or is recalled, choose a visible target. Agents can query context with `GetThreadHistory` and target a specific reply with `StartReplyStream` in the Go SDK.
+
+## Opening a conversation
+
+Suppose the previous read position was 100 and the group received 200 consecutive replies. Save the previous position for navigation and report the current end, 300, via `ConversationService.MarkAsRead`.
+
+```json
+{"conversationId":"42","upToMessageId":"300"}
+```
+
+The unread count drops from 200 to zero. Leaving before scrolling to the end keeps that read position. Message 301 arriving after departure adds one unread. Thread queries, history requests and background sync leave the read position unchanged. ID gaps can make the conversation estimate differ from the visible row count.
