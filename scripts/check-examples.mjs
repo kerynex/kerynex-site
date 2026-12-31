@@ -14,6 +14,7 @@ const examples = {
   "concepts/contacts-and-groups.mdx": ["ListContactsRequest"],
   "concepts/error-codes.mdx": ["ConnectError"],
   "concepts/media-and-files.mdx": ["PrepareUploadRequest", "CompleteUploadRequest", "GetDownloadURLRequest"],
+  "concepts/threads.mdx": ["SendMessageRequest", "GetThreadHistoryRequest", "MarkAsReadRequest"],
   "concepts/message-system.mdx": ["GetMessageHistoryRequest", "GetMessageHistoryRequest"],
   "concepts/sync.mdx": ["shared.v1.SnUpdate"],
 };
