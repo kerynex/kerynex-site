@@ -32,7 +32,7 @@ pnpm dev --hostname localhost
 | --- | --- | --- |
 | 指南首页 | [中文](content/docs/zh-CN/index.mdx) · [English](content/docs/en/index.mdx) | `/docs` · `/en/docs` |
 | 接口参考 | [`gen-api-data.ts`](scripts/gen-api-data.ts) | `/api` · `/en/api` |
-| 下载清单 | [`public/releases/`](public/releases/) | `/download` · `/en/download` |
+| 下载清单 | [`lib/release-source.ts`](lib/release-source.ts) | `/download` · `/en/download` |
 
 ## 测试与预览
 
@@ -48,7 +48,11 @@ pnpm start --hostname localhost
 
 ## 下载与部署
 
-下载页与稳定版更新接口默认读取各客户端 GitHub Release 的 `cli.json`、`desktop.json` 和 `android.json`，每五分钟重新验证缓存。下载链接直达相应版本的 GitHub 附件。清单不可用时使用本地清单，页面保留 GitHub 发布入口。自建分发服务可设置 `RELEASES_BASE_URL` 和 `RELEASE_CHANNEL`（默认 `stable`）。基地址应指向独立清单服务，避免循环请求。
+生产站点启动时和运行期间约每五分钟检查 Android、桌面端、CLI 与服务端的 GitHub 最新正式版。发布工作流将附件上传完毕并把稳定版设为 Latest 后，下载页与更新接口会自动切换，无需修改官网或重启。发布时请遵循 [文件命名与平台列表](lib/releases.ts)，并附上 `SHA256SUMS`。
+
+站点按产品核对版本、平台、附件地址、大小及 SHA-256。草稿、预发布、附件不全或版本倒退时保留已验证版本。下载页与 `/releases/<product>/channels/stable/<product>.json` 和 `/releases/<product>.json` 共用数据。CLI 安装脚本使用稳定版接口。
+
+允许站点进程写入 `.next/cache/kerynex-releases/`，部署新站点时保留该目录。GitHub 暂不可用时，站点可在重启后恢复已验证的版本。首次启动尚无可用数据时，下载页保留 GitHub 发布入口。自建客户端清单服务可设置 `RELEASES_BASE_URL` 和 `RELEASE_CHANNEL`（默认 `stable`），基地址应指向独立服务。
 
 ## 源码导览
 
@@ -59,7 +63,7 @@ pnpm start --hostname localhost
 | [`messages/`](messages/) | 界面翻译 |
 | [`scripts/`](scripts/) | 协议数据和文档索引生成 |
 | [`lib/install-scripts/`](lib/install-scripts/) | 安装脚本模板 |
-| [`public/releases/`](public/releases/) | 本地下载清单 |
+| [`lib/available-release.ts`](lib/available-release.ts) | 自动刷新和故障回退 |
 
 ## 版本发布
 

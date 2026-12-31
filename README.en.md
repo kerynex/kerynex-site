@@ -32,7 +32,7 @@ Keep page paths aligned across both languages. After protocol changes, update th
 | --- | --- | --- |
 | Guide home | [中文](content/docs/zh-CN/index.mdx) · [English](content/docs/en/index.mdx) | `/docs` · `/en/docs` |
 | API reference | [`gen-api-data.ts`](scripts/gen-api-data.ts) | `/api` · `/en/api` |
-| Release manifests | [`public/releases/`](public/releases/) | `/download` · `/en/download` |
+| Release manifests | [`lib/release-source.ts`](lib/release-source.ts) | `/download` · `/en/download` |
 
 ## Test and preview
 
@@ -48,7 +48,11 @@ For standalone deployment, copy `public/` and `.next/static/` into the matching 
 
 ## Downloads and deployment
 
-The download page and stable update endpoints read `cli.json`, `desktop.json` and `android.json` from the corresponding GitHub Releases. The cache revalidates every five minutes. Downloads link directly to versioned GitHub assets. If a manifest is unavailable, the site falls back to local metadata and keeps the GitHub Releases links. To use a separate manifest service, set `RELEASES_BASE_URL` and `RELEASE_CHANNEL` (default `stable`). Avoid pointing the base URL back at this site.
+The production site checks GitHub for stable Android, desktop, CLI and server releases at startup and about every five minutes. When the publishing workflow finishes uploading the assets and marks a stable release as Latest, the downloads page and update endpoints pick it up automatically. No website edit or restart is needed. Follow the [file naming and target list](lib/releases.ts) and include `SHA256SUMS`.
+
+The site checks the version, targets, asset URLs, sizes and SHA-256 digests per product. Drafts, prereleases, incomplete uploads and older versions cannot replace a verified release. Both `/releases/<product>/channels/stable/<product>.json` and `/releases/<product>.json` serve the same data as the download page. CLI installers use the stable endpoint.
+
+Make `.next/cache/kerynex-releases/` writable by the site process and preserve it across website deployments. It restores verified releases after a restart during a GitHub outage. On a cold start without verified data, the page still links to GitHub Releases. To use a separate client manifest service, set `RELEASES_BASE_URL` and `RELEASE_CHANNEL` (default `stable`). Avoid pointing the base URL back at this site.
 
 ## Repository guide
 
@@ -59,7 +63,7 @@ The download page and stable update endpoints read `cli.json`, `desktop.json` an
 | [`messages/`](messages/) | Interface strings |
 | [`scripts/`](scripts/) | Protocol data and documentation generators |
 | [`lib/install-scripts/`](lib/install-scripts/) | Installer templates |
-| [`public/releases/`](public/releases/) | Local release manifests |
+| [`lib/available-release.ts`](lib/available-release.ts) | Refresh schedule and fallback cache |
 
 ## Releases
 
