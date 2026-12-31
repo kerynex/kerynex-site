@@ -10,6 +10,8 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { defaultLocale } from "../lib/i18n-config";
+
 interface ApiData {
   services: {
     name: string;
@@ -47,7 +49,7 @@ interface ContextOutput {
 
 const ROOT = join(__dirname, "..");
 const apiDataPath = join(ROOT, "public", "api-data", "api.json");
-const docsDir = join(ROOT, "content", "docs", "zh-CN");
+const docsDir = join(ROOT, "content", "docs", defaultLocale);
 const outputPath = join(ROOT, "public", "kerynex-context.json");
 
 // Load API data

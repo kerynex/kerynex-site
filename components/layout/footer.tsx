@@ -15,6 +15,15 @@ export function Footer() {
           </div>
 
           <nav className="flex flex-wrap items-center justify-center gap-6 text-[13px]">
+            <Link href="/docs/distribution" className="text-muted-foreground hover:text-foreground">
+              {t("signing")}
+            </Link>
+            <Link href="/help" className="text-muted-foreground hover:text-foreground">
+              {t("help")}
+            </Link>
+            <Link href="/docs/support" className="text-muted-foreground hover:text-foreground">
+              {t("support")}
+            </Link>
             <Link href="/docs/service" className="text-muted-foreground hover:text-foreground">
               {t("service")}
             </Link>

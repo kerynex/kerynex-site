@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
           path: kerynex-proto
           repository: kerynex/kerynex-proto
-          ref: v0.3.0
+          ref: d1b29cf5608f7bc7def3a8cff5cc95cca7a87225
       - uses: bufbuild/buf-setup-action@v1
         with:
           version: '1.76.0'

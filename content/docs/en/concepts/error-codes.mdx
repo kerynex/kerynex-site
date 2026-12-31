@@ -54,7 +54,8 @@ Common `metadata` keys:
 | 6000–6999 | Messages |
 | 7000–7999 | Agents |
 | 8000–8999 | Media & Files |
-| 9000–9999 | Push Notifications |
+| 9000–9099 | Push Notifications |
+| 9100–9199 | Privacy and support |
 
 ---
 
@@ -243,13 +244,22 @@ Common `metadata` keys:
 
 ---
 
-## Push Notifications (9000–9999)
+## Push Notifications (9000–9099)
 
 | Code | Name | HTTP Status | Description |
 |------|------|-------------|-------------|
 | 9001 | `INVALID_PUSH_TOKEN` | 400 | Push token is malformed or empty |
 | 9002 | `UNSUPPORTED_PUSH_PLATFORM` | 400 | Push platform must be FCM |
 | 9003 | `PUSH_TOKEN_NOT_FOUND` | 404 | Push token is not registered for this device |
+
+## Privacy and support (9100–9199)
+
+| Code | Name | HTTP Status | Description |
+|------|------|-------------|-------------|
+| 9101 | `ACCOUNT_OWNERSHIP_PENDING` | 400 | Resolve group or Agent ownership first |
+| 9102 | `SAFETY_LIMIT` | 429 | Too many reports or requests |
+| 9103 | `AGENT_GRANT_DENIED` | 403 | Agent or message is outside the permitted scope |
+| 9104 | `ATTACHMENT_CONSENT_REQUIRED` | 400 | File permission required |
 
 ---
 

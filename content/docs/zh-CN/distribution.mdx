@@ -1,0 +1,35 @@
+---
+title: 代码签名政策
+description: 安装前核实安装包的发布来源、文件完整性和签名状态。
+---
+
+## 核对下载文件
+
+请从[下载页](/zh-CN/download)或对应仓库的发布页获取安装包。选中与安装包一致的版本，找到同一文件名在 `SHA256SUMS` 中的记录，核对 SHA-256 摘要。摘要可以检查文件是否发生变化，GitHub 构建来源证明还可以核对仓库和构建流程。
+
+以 v0.3.0 的 Windows 桌面端为例，安装 [GitHub CLI](https://cli.github.com/) 后，在下载目录运行以下命令。
+
+```sh
+gh attestation verify kerynex-desktop-Setup-0.3.0.exe --repo kerynex/kerynex-desktop
+```
+
+如果验证失败，请暂停安装，从对应发布页重新下载后复查。若结果仍然不符，请按仓库安全政策私下报告。
+
+## 发布者签名
+
+下表适用于 v0.3.0，其他版本请以对应发布说明为准。
+
+| 安装包 | 验证方式 |
+| --- | --- |
+| [Android](https://github.com/kerynex/kerynex-android/releases) | APK 使用 Android 正式发布密钥签名 |
+| [桌面端](https://github.com/kerynex/kerynex-desktop/releases) | macOS 使用临时签名，未经 Apple 公证。Windows 安装程序未签名 |
+| [CLI](https://github.com/kerynex/kerynex-cli/releases) | 未使用 Apple 或 Windows 发布者证书签名 |
+| [服务端](https://github.com/kerynex/kerynex-server/releases) | Linux 二进制文件提供摘要和 GitHub 构建来源证明 |
+
+GitHub 构建来源证明不会改变 Gatekeeper 或 SmartScreen 的提示，请保持系统安全防护开启。
+
+## 卸载与帮助
+
+Windows 用户可在“设置 → 应用 → 已安装的应用”中卸载 Kerynex。macOS 用户请先退出桌面端，再从“应用程序”将 Kerynex 移入废纸篓。CLI 用户可查看[缓存清理和卸载说明](https://github.com/kerynex/kerynex-cli/blob/main/README.md)。卸载后可能保留本地数据，服务端账号也会保留。
+
+数据处理方式见[默认服务与隐私](/zh-CN/docs/service)。安装问题可在对应仓库提交 Issue，请提供版本、系统和复现步骤。请勿公开邮箱、登录凭据、消息正文或授予文件访问权限的下载链接。

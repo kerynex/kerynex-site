@@ -5,11 +5,11 @@ description: Choose a client, sign in to the default service, or run your own se
 
 ## First sign-in
 
-1. Choose a package on the [download page](/en/download). If a package is pending, follow the README in the client repository to build from source.
+1. Choose a package on the [download page](/download). If a package is pending, follow the README in the client repository to build from source.
 2. Open the client and check that the server is `https://kerynex.codectn.com`. Choose email verification and enter the six digits from the newest email. Your first successful verification creates an account.
 3. Connect another device to the same service. Use the same account to check sync, or another account to add contacts, start a group and share attachments. Accounts and messages are separate on each service.
 
-Use password recovery on the password sign-in screen if needed. Verify the new email code and set a new password. Sign in again on your other devices. See [Default service and privacy](/en/docs/service).
+Use password recovery on the password sign-in screen if needed. Verify the new email code and set a new password. Sign in again on your other devices. See [Default service and privacy](/docs/service).
 
 ## Self-hosting
 
@@ -18,4 +18,4 @@ Place `kerynex-proto`, `kerynex-x` and `kerynex-server` in sibling directories. 
 - Initialize an empty database before starting the API, gateway, sync and worker processes. Use HTTPS and WSS for a public server.
 - Configure SMTP or SES for email codes and object storage for files. See `docs/MAIL_MEDIA.md`.
 - For a single host, review `deploy/single/README.md`, check the domain, ports, disk space and backup plan, then run the preflight checks.
-- Change the server in the client and sign in with an account on that server. To integrate a bot, follow the [Agent quick start](/en/docs/agent/quickstart).
+- Change the server in the client and sign in with an account on that server. To integrate a bot, follow the [Agent quick start](/docs/agent/quickstart).
