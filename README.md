@@ -14,7 +14,7 @@
 
 **开发环境** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI
 
-将 [kerynex-proto v0.3.0](https://github.com/kerynex/kerynex-proto/tree/v0.3.0) 检出到同级目录 `../kerynex-proto/`。在 `kerynex-site/` 下执行以下命令。
+将 [kerynex-proto d1b29cf5608f](https://github.com/kerynex/kerynex-proto/tree/d1b29cf5608f7bc7def3a8cff5cc95cca7a87225) 检出到同级目录 `../kerynex-proto/`。在 `kerynex-site/` 下执行以下命令。
 
 ```sh
 pnpm install --frozen-lockfile
@@ -22,17 +22,17 @@ pnpm gen
 pnpm dev --hostname localhost
 ```
 
-打开终端显示的地址。默认端口为 3000，中文首页路径为 `/`，英文为 `/en`。如需仅监听 IPv4 回环地址，可使用 `pnpm dev --hostname 127.0.0.1`。
+打开终端显示的地址。默认端口为 3000，默认英文首页路径为 `/`，简体中文为 `/zh-CN`，保留已有的 `/en` 英文链接。如需仅监听 IPv4 回环地址，可使用 `pnpm dev --hostname 127.0.0.1`。
 
 ## 更新内容
 
-修改文档时保持两种语言的页面路径一致。协议变更后先更新同级 `kerynex-proto`，再运行 `pnpm gen`，检查 `/api` 和 `/en/api`。生成的 JSON 来自协议定义，请在源文件中修正问题。
+修改文档时保持两种语言的页面路径一致。协议变更后先更新同级 `kerynex-proto`，再运行 `pnpm gen`，检查 `/api` 和 `/zh-CN/api`。生成的 JSON 来自协议定义，请在源文件中修正问题。
 
 | 修改内容 | 文件入口 | 本地检查 |
 | --- | --- | --- |
-| 指南首页 | [中文](content/docs/zh-CN/index.mdx) · [English](content/docs/en/index.mdx) | `/docs` · `/en/docs` |
-| 接口参考 | [`gen-api-data.ts`](scripts/gen-api-data.ts) | `/api` · `/en/api` |
-| 下载清单 | [`lib/release-source.ts`](lib/release-source.ts) | `/download` · `/en/download` |
+| 指南首页 | [中文](content/docs/zh-CN/index.mdx) · [English](content/docs/en/index.mdx) | `/docs` · `/zh-CN/docs` |
+| 接口参考 | [`gen-api-data.ts`](scripts/gen-api-data.ts) | `/api` · `/zh-CN/api` |
+| 下载清单 | [`lib/release-source.ts`](lib/release-source.ts) | `/download` · `/zh-CN/download` |
 
 ## 测试与预览
 

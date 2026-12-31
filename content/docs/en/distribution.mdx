@@ -1,0 +1,35 @@
+---
+title: Code signing policy
+description: Check who published a package and how to verify it before installing.
+---
+
+## Verify your download
+
+Use the [download page](/download) or the release for the relevant repository. Choose the tag that matches the package. Check its SHA-256 digest against the entry for that exact file in `SHA256SUMS`. A checksum detects changes to the file. A GitHub attestation also identifies the repository and build workflow.
+
+For example, to check the Windows desktop installer from the v0.3.0 release with the [GitHub CLI](https://cli.github.com/), run this command in the download directory.
+
+```sh
+gh attestation verify kerynex-desktop-Setup-0.3.0.exe --repo kerynex/kerynex-desktop
+```
+
+If verification fails, stop before installing. Download a fresh copy from the matching release and check again. Report a mismatch privately through the repository's security reporting process.
+
+## Publisher signatures
+
+The following information applies to v0.3.0. Check the release notes for the version you install.
+
+| Package | Publisher verification |
+| --- | --- |
+| [Android](https://github.com/kerynex/kerynex-android/releases) | APK signed with the Android release key |
+| [Desktop](https://github.com/kerynex/kerynex-desktop/releases) | Ad hoc signature on macOS without Apple notarization. Unsigned installer on Windows |
+| [CLI](https://github.com/kerynex/kerynex-cli/releases) | No Apple or Windows publisher signature |
+| [Server](https://github.com/kerynex/kerynex-server/releases) | Linux binaries with checksums and GitHub build attestations |
+
+GitHub attestations do not change what Gatekeeper or SmartScreen displays. Keep operating system protections enabled.
+
+## Support and removal
+
+On Windows, uninstall Kerynex from Settings → Apps → Installed apps. On macOS, quit the desktop client and move Kerynex from Applications to the Trash. For the CLI, follow the [cache and removal instructions](https://github.com/kerynex/kerynex-cli/blob/main/README.en.md). Local data can remain after uninstalling. Removing a client leaves your server account intact.
+
+See [Service and privacy](/docs/service) for data handling. For installation issues, open an issue in the affected repository with the version, platform and steps to reproduce. Omit email addresses, credentials, message contents and download links that grant access to files.

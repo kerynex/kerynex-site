@@ -1,0 +1,36 @@
+---
+title: Support, reports and appeals
+description: Get sign-in help, contact the operator, report abuse or delete an account
+---
+
+## Locked out or missing a control?
+
+Check your server address, connection and client version. The default service is `kerynex.codectn.com`. Check the address and spam folder for missing mail, then wait for the resend timer. For a self-hosted account, contact that server’s operator.
+
+Open [private help and account deletion](/help) without signing in. Select **Private request** and verify your email. An unregistered address can ask for help without creating an account. Keep your private receipt. Anyone with it can read the status and operator reply under **Check reply** until 30 days after closure. The maintenance team cannot recover a lost receipt. Do not send credentials or unredacted chat logs.
+
+To remove an account without the app, select **Delete account**, enter your exact registered email address and use the dedicated code within five minutes. Check the permanent deletion box and confirm. A verification request alone changes nothing. If you cannot access that mailbox, use another reachable address for private help. Support requests do not substitute for proof of ownership.
+
+Use [GitHub Issues](https://github.com/kerynex/kerynex-server/issues/new) only for public software faults. Never post personal information or receipts. Report security flaws through [private vulnerability reporting](https://github.com/kerynex/kerynex-server/security/advisories/new).
+
+## Private requests in the app
+
+These controls require a client and server with `SafetyService`. Version 0.3.0 does not have them. Check your server first. Its operator receives the request.
+
+| Client | Safety and support | Select a message |
+| --- | --- | --- |
+| Android | Me → Safety and support | Long press |
+| Desktop | Settings → Safety and support | Open the message menu |
+| CLI | Press Ctrl+G after signing in | Find the MSG number in the current chat |
+
+Report a message or individual thread reply from another sender for spam, harassment, fraud or unsafe content. The operator receives the message reference, reason and optional details. Repeat reports return the same case. Reporting alone does not remove content or suspend a sender. Block a contact if needed.
+
+Check your cases for replies. Operators can resolve or dismiss a report, restrict sending and editing, or restore access. To appeal, use private support with the time, conversation, relevant context and case number if available. Never include passwords or verification codes.
+
+In the CLI privacy panel, try `report 123 spam`, `support Please review my sending restriction` and `cases`. Use `cases 42` for older IDs. Keep these commands out of the chat input.
+
+## Revoke access or delete an account
+
+Share only messages you sent. Check the Agent name, ID and file scope before confirming. In the CLI use `share 123 27`, append `file` for an attachment and type `SHARE` to confirm. To revoke, open Agent access and select the grant, or use `grants` followed by `revoke 42`.
+
+Save any files you need, transfer or dissolve groups you own and resolve ownership of your Agents. Choose permanent account deletion, request a dedicated code and confirm after reviewing the warning. In the CLI use `delete-account`. Entering the code and pressing Enter confirms permanent deletion. Only enter the code in the app. Signing out or uninstalling leaves the account active. Read the [privacy policy](/docs/service) for retention details.

@@ -14,7 +14,7 @@
 
 **Toolchain** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI
 
-Check out [kerynex-proto v0.3.0](https://github.com/kerynex/kerynex-proto/tree/v0.3.0) at `../kerynex-proto/`. Run these commands from `kerynex-site/`.
+Check out [kerynex-proto d1b29cf5608f](https://github.com/kerynex/kerynex-proto/tree/d1b29cf5608f7bc7def3a8cff5cc95cca7a87225) at `../kerynex-proto/`. Run these commands from `kerynex-site/`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -22,17 +22,17 @@ pnpm gen
 pnpm dev --hostname localhost
 ```
 
-Open the printed URL, normally on port 3000. Chinese starts at `/` and English at `/en`. To bind to IPv4 loopback, use `pnpm dev --hostname 127.0.0.1`.
+Open the printed URL, normally on port 3000. English starts at `/` and Simplified Chinese at `/zh-CN`. Existing English links under `/en` stay valid. To bind to IPv4 loopback, use `pnpm dev --hostname 127.0.0.1`.
 
 ## Edit content
 
-Keep page paths aligned across both languages. After protocol changes, update the sibling `kerynex-proto` directory, run `pnpm gen` and check `/api` and `/en/api`. Fix API data at its source in the protocol definitions.
+Keep page paths aligned across both languages. After protocol changes, update the sibling `kerynex-proto` directory, run `pnpm gen` and check `/api` and `/zh-CN/api`. Fix API data at its source in the protocol definitions.
 
 | Change | Source | Local preview |
 | --- | --- | --- |
-| Guide home | [中文](content/docs/zh-CN/index.mdx) · [English](content/docs/en/index.mdx) | `/docs` · `/en/docs` |
-| API reference | [`gen-api-data.ts`](scripts/gen-api-data.ts) | `/api` · `/en/api` |
-| Release manifests | [`lib/release-source.ts`](lib/release-source.ts) | `/download` · `/en/download` |
+| Guide home | [中文](content/docs/zh-CN/index.mdx) · [English](content/docs/en/index.mdx) | `/docs` · `/zh-CN/docs` |
+| API reference | [`gen-api-data.ts`](scripts/gen-api-data.ts) | `/api` · `/zh-CN/api` |
+| Release manifests | [`lib/release-source.ts`](lib/release-source.ts) | `/download` · `/zh-CN/download` |
 
 ## Test and preview
 

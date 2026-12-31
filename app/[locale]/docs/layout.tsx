@@ -1,6 +1,7 @@
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { RootProvider } from "fumadocs-ui/provider";
 import type { ReactNode } from "react";
+import { defaultLocale } from "@/lib/i18n-config";
 import { source } from "@/lib/source";
 
 const zhTranslations = {
@@ -33,7 +34,7 @@ export default async function Layout({ children, params }: Props) {
       }}
       search={{
         options: {
-          api: locale === "zh-CN" ? "/docs/search" : `/${locale}/docs/search`,
+          api: locale === defaultLocale ? "/docs/search" : `/${locale}/docs/search`,
         },
       }}
     >

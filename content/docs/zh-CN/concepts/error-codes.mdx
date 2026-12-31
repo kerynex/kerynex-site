@@ -54,7 +54,8 @@ interface ErrorDetail {
 | 6000–6999 | 消息 |
 | 7000–7999 | Agent |
 | 8000–8999 | 媒体与文件 |
-| 9000–9999 | 推送通知 |
+| 9000–9099 | 推送通知 |
+| 9100–9199 | 隐私与支持 |
 
 ---
 
@@ -243,13 +244,22 @@ interface ErrorDetail {
 
 ---
 
-## 推送通知 (9000–9999)
+## 推送通知 (9000–9099)
 
 | 错误码 | 名称 | HTTP 状态 | 说明 |
 |--------|------|-----------|------|
 | 9001 | `INVALID_PUSH_TOKEN` | 400 | 推送 Token 格式错误或为空 |
 | 9002 | `UNSUPPORTED_PUSH_PLATFORM` | 400 | 推送平台必须为 FCM |
 | 9003 | `PUSH_TOKEN_NOT_FOUND` | 404 | 该设备的推送 Token 未注册 |
+
+## 隐私与支持 (9100–9199)
+
+| 错误码 | 名称 | HTTP 状态 | 说明 |
+|--------|------|-----------|------|
+| 9101 | `ACCOUNT_OWNERSHIP_PENDING` | 400 | 请先处理群组或 Agent 归属 |
+| 9102 | `SAFETY_LIMIT` | 429 | 举报或工单请求过多 |
+| 9103 | `AGENT_GRANT_DENIED` | 403 | Agent 或消息超出可授权范围 |
+| 9104 | `ATTACHMENT_CONSENT_REQUIRED` | 400 | 需要明确授权附件 |
 
 ---
 

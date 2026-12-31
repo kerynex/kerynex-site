@@ -1,5 +1,5 @@
 ---
-title: Default service and privacy
+title: Privacy policy for the default service
 description: How the service handles accounts, messages and attachments
 ---
 
@@ -13,6 +13,21 @@ Avatars have public URLs. Message attachments use temporary signed links. Keep t
 
 ## Use and retention
 
-Avoid spam, abusive sign-ups and sharing material without permission. The service limits code requests, connections, uploads and storage. Offline system notifications are currently disabled. Open your client after reconnecting to sync.
+Avoid spam, abusive sign-ups and sharing material without permission. The service limits code requests, connections, uploads and storage. Android builds with offline push enabled can register a device with Firebase Cloud Messaging for notifications. Delivery depends on device settings, network access and server configuration. Reopen the app to sync if you miss a notification.
 
 Deleting a message for yourself leaves copies visible to other eligible members. Background jobs clean up abandoned uploads and unreferenced files over time. The default service does not guarantee permanent retention or recovery. Keep your own copies of important files and avoid uploading sensitive information.
+
+## Controls in the next version
+
+The Kerynex maintainers operate the default service. For access, corrections, deletion or abuse concerns see [support and appeals](/docs/support). The controls below require an upgraded server and client. On version 0.3.0, assume that a participating Agent may receive messages automatically.
+
+- **Sharing.** You decide whether a participating Agent may process one message you wrote to provide a response. Direct chats also require a grant. The Agent and its operator may see the sender, conversation, message and reply identifiers, timestamps and authorized content. A grant never covers the whole thread. File and thumbnail access requires consent. Membership events and interactions with Mini Apps can independently disclose data. Check the operator and any external AI providers before sharing, especially if they process data abroad.
+- **Withdrawal.** The apps grant one hour of access. The API permits 60 seconds to 24 hours. Revoking stops new authorized reads. Edits invalidate that version. Issued links may work until expiry. External copies and replies already posted can remain. Contact the recipient about their retention practices.
+- **Support.** Reports identify the message and sender and include a reason. The service stores your account reference, any description, operator decisions and replies for follow-up and abuse prevention. Cases are private to you and authorized operators. Decisions have a separate audit record.
+- **Deletion.** Verify in the app or [request deletion on the web](/help). The server revokes sessions, clears your profile and contacts, removes your requests and queues removal of messages you wrote, uploads and synchronization copies. Replies by others remain. Message identifiers and empty placeholders keep threads usable. Active enforcement may retain the target and a case reference without the reporter. Pending uploads wait for upload links to expire. Failed cleanups retry. Offline devices, exported files and external recipients may retain copies. Clear shared devices separately.
+
+## Private requests and retention
+
+The Kerynex maintenance team handles [private requests](/help). The default service uses infrastructure in mainland China, including for requests from abroad. Email verification uses Tencent Enterprise Mail. Android push, when enabled, uses Google Firebase Cloud Messaging. Delivery providers and Agent operators may process data outside your location. Contact your self-hosted operator for its own arrangements.
+
+Codes expire after five minutes. Web requests require mailbox verification. The case stores the request text and an account reference if one exists. A receipt digest is stored for lookups. Keep the receipt separate from the case text. Closed requests are scheduled for cleanup after 30 days and action audits after 90 days, except for active restrictions. Open cases remain until reviewed. Backup copies are handled separately and are not purged on demand. Review of abusive content and appeals is manual. No guaranteed reply time is offered.

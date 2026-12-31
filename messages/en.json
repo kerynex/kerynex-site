@@ -62,6 +62,9 @@
     "coming_soon": "Coming Soon"
   },
   "footer": {
+    "help": "Private help & deletion",
+    "support": "Support and appeals",
+    "signing": "Code signing policy",
     "service": "Service and privacy",
     "copyright": "Kerynex",
     "tagline": "The Conversational Operating System for Agents",

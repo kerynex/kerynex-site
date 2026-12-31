@@ -113,7 +113,7 @@ Events arrive as binary `ServerFrame` messages with `type: SERVER_FRAME_TYPE_UPD
 
 Updates are sequenced — each `snUpdate` carries a monotonically increasing `sn`. Your agent can detect gaps by comparing the received `sn` with the last seen value and pull missed updates via `SyncService.GetDifference`.
 
-Event types and fields are identical to Webhook. See [Webhook Events](/en/docs/agent/webhook) for details.
+Event types and fields are identical to Webhook. See [Webhook Events](/docs/agent/webhook) for details.
 
 ## Error Handling
 

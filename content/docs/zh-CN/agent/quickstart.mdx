@@ -5,6 +5,8 @@ description: 10 分钟创建你的第一个 Kerynex Agent
 
 本指南将带你从零开始创建一个能接收消息并自动回复的 Agent。完成后你将拥有一个可以在 Kerynex 中与用户对话的 Bot。
 
+启用 `SafetyService` 后，即使在私聊中，用户也需要逐条授权消息。授权仅涵盖当前版本。不要读取未获授权的父消息、其他话题回复或文件。详见[支持指引](/zh-CN/docs/support)。
+
 ## 第一步 创建 Agent
 
 先登录 Kerynex。以普通用户身份调用 `AgentService.CreateAgent`，选择尚未占用的用户名。下面的 `USER_TOKEN` 是当前用户在目标服务上的访问令牌。若使用自建服务，请先将本页所有 API 示例中的域名改为自己的域名。不要在其他服务上使用这个令牌。
@@ -53,7 +55,7 @@ curl -X POST https://kerynex.codectn.com/api.v1.AgentService/SetAgentConfig \
 
 ### 方式二：WebSocket
 
-适合需要低延迟或无法暴露公网端点的场景。详见 [WebSocket 接入](/docs/agent/websocket)。
+适合需要低延迟或无法暴露公网端点的场景。详见 [WebSocket 接入](/zh-CN/docs/agent/websocket)。
 
 ## 第四步：处理 Webhook 事件
 
@@ -237,8 +239,8 @@ def verify_signature(body: bytes, timestamp: str, signature: str, secret: str) -
 
 ## 下一步
 
-- **[Webhook 事件详解](/docs/agent/webhook)** — 所有事件类型和字段说明
-- **[WebSocket 接入](/docs/agent/websocket)** — 实时双向通讯
-- **[消息类型](/docs/agent/messages)** — 发送图片、Markdown、Adaptive Card、流式消息
-- **[错误码参考](/docs/concepts/error-codes)** — 业务错误码完整参考
-- **[联系人与群组](/docs/concepts/contacts-and-groups)** — 用户关系和群组管理
+- **[Webhook 事件详解](/zh-CN/docs/agent/webhook)** — 所有事件类型和字段说明
+- **[WebSocket 接入](/zh-CN/docs/agent/websocket)** — 实时双向通讯
+- **[消息类型](/zh-CN/docs/agent/messages)** — 发送图片、Markdown、Adaptive Card、流式消息
+- **[错误码参考](/zh-CN/docs/concepts/error-codes)** — 业务错误码完整参考
+- **[联系人与群组](/zh-CN/docs/concepts/contacts-and-groups)** — 用户关系和群组管理

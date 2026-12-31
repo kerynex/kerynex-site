@@ -7,6 +7,16 @@ const withMDX = createMDX();
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  async headers() {
+    return ["/help", "/en/help", "/zh-CN/help"].map(source => ({
+      source,
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; form-action 'self'; connect-src 'self'; base-uri 'none'" },
+      ],
+    }));
+  },
   // Preserve the loopback host so locale rewrites stay internal on IPv4 deployments.
   skipMiddlewareUrlNormalize: true,
   outputFileTracingIncludes: {
