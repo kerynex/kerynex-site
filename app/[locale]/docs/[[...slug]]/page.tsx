@@ -1,6 +1,7 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/page";
 import { notFound } from "next/navigation";
+import { Diagnostics } from "@/components/diagnostics";
 import { source } from "@/lib/source";
 
 interface Props {
@@ -21,7 +22,7 @@ export default async function Page({ params }: Props) {
       <DocsTitle>{data.title}</DocsTitle>
       <DocsDescription>{data.description}</DocsDescription>
       <DocsBody>
-        <Content components={{ ...defaultMdxComponents }} />
+        <Content components={{ ...defaultMdxComponents, Diagnostics }} />
       </DocsBody>
     </DocsPage>
   );
