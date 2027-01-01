@@ -39,13 +39,17 @@ export KERYNEX_TOKEN="$USER_TOKEN"
 export TASK_ID=1
 kerynex-cli task get --id "$TASK_ID"
 kerynex-cli task watch --id "$TASK_ID" --run 1 --after 0 --once
-kerynex-cli task watch --id "$TASK_ID" --run 1 --after 3
+# Replace 3 with the last version printed by watch --once.
+export LAST_VERSION=3
+kerynex-cli task watch --id "$TASK_ID" --run 1 --after "$LAST_VERSION"
 kerynex-cli task result --id "$TASK_ID" --run 1
 ```
 
 Tap the generic notification on Android or open the thread, hold your source message and choose **Review action**. Check the agent, content, target `sandbox/actions`, version and deadline. Tap **Approve once**. The CLI reports `TASK_STATE_APPROVED` followed by `TASK_STATE_SUCCEEDED`. All clients should show the same receipt, such as `sandbox-1-1`. Use **Open source thread** on desktop to locate the original message. Background notifications depend on system scheduling. Open the thread directly for short deadlines.
 
 Grant access again and start another task. Choose **Reject**. Expect `TASK_STATE_REJECTED` with no receipt. Revocation, expiry and cancellation also prevent delivery. To stop work use `kerynex-cli task cancel --id 1 --run 1 --version 3` with the exact IDs and version you inspected. Retry after failure starts a new run. The CLI cannot approve. After a dropped response, read the snapshot first. Changed drafts require fresh approval.
+
+Live watch reconnects after transient failures with a delay of up to 30 seconds. A one-shot read exits on failure. Keep diagnostics on stderr separate from JSONL and save the last processed version for each server, account, task and run. A new run continues the task-wide sequence.
 
 ## Clean up
 

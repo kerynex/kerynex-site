@@ -39,13 +39,17 @@ export KERYNEX_TOKEN="$USER_TOKEN"
 export TASK_ID=1
 kerynex-cli task get --id "$TASK_ID"
 kerynex-cli task watch --id "$TASK_ID" --run 1 --after 0 --once
-kerynex-cli task watch --id "$TASK_ID" --run 1 --after 3
+# Replace 3 with the last version printed by watch --once.
+export LAST_VERSION=3
+kerynex-cli task watch --id "$TASK_ID" --run 1 --after "$LAST_VERSION"
 kerynex-cli task result --id "$TASK_ID" --run 1
 ```
 
 Android 点击通用审批通知，或打开话题，长按自己的来源消息并选「核对行动项」。核对 Agent、内容、目标 `sandbox/actions`、版本和截止时间。选择「批准一次」。CLI 依次返回 `TASK_STATE_APPROVED`、`TASK_STATE_SUCCEEDED`。三端的结果编号应一致，例如 `sandbox-1-1`。点击桌面端「查看来源话题」定位原文。后台通知受系统调度限制，短时审批请直接从话题进入。
 
 重新授权并新建任务，这次点「拒绝」。预期为 `TASK_STATE_REJECTED`，没有结果编号。撤权、过期和停止也不会交付。停止可用 `kerynex-cli task cancel --id 1 --run 1 --version 3`，请先查询并替换成真实版本。失败重试会新开一轮。CLI 不提供批准命令。遇到断线先重新查询，操作变化需要重新审批。
+
+持续跟踪遇到临时网络错误会自动重连，退避最长 30 秒。单次读取失败会退出。将标准错误与 JSONL 分开，并按服务、账号、任务和轮次保存已处理的最后版本。新一轮沿用任务的版本序列。
 
 ## 清理
 
