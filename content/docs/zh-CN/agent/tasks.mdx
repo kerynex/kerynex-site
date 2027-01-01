@@ -1,0 +1,56 @@
+---
+title: 从行动项草稿到手机审批
+description: 让 Agent 仅处理一条授权消息，在沙箱里验证一次交付和跨端恢复。
+---
+
+## 准备
+
+使用支持 `TaskService` 的同一套服务、桌面端、Android 和 CLI。自建服务先迁移 PostgreSQL 到版本 5，允许四个任务 RPC。下例使用本机隔离服务，远程连接请换成自己的 HTTPS 地址。手机需要能访问同一服务。
+
+按 [Agent 快速入门](/zh-CN/docs/agent/quickstart) 建立专用 Agent，选择 WebSocket 投递，把它加入测试群。不要给它管理权限或外部发布凭据。桌面端和手机登录同一普通账号。在两个独立终端分别安全注入 `AGENT_TOKEN` 和 `USER_TOKEN`，不要把值放进代码、截图或日志。也可以使用已登录的 CLI，此时不要设置那两个 Kerynex 连接变量。
+
+## 起草
+
+在 kerynex-x 仓库根目录执行。任务模式轮询分配给自己的任务，只读取明确授权的来源。无需模型或对外发布账号。
+
+```sh
+export KERYNEX_SERVER="http://127.0.0.1:24880"
+export KERYNEX_TOKEN="$AGENT_TOKEN"
+export KERYNEX_STATE_DIR="$(mktemp -d)"
+export KERYNEX_TASKS=1
+export KERYNEX_APPROVAL_SECONDS=300
+go run ./examples/scoped-agent
+```
+
+桌面端在群里发送「核对上线清单」，右键授权给这个 Agent。只选这条文本，不勾选附件。展开会话顶部的 **Agent 任务**，核对来源，点 **起草行动项**。同一授权重复发起会返回同一任务。记录任务编号和轮次。首轮正常输出如下。
+
+```text
+task 1 run 1 TASK_STATE_RUNNING
+task 1 run 1 TASK_STATE_PENDING
+```
+
+## 恢复与审批
+
+在另一个终端用实际编号替换示例值。第一条 watch 只读现有事件。保存最后一行的 version，例如 3。第二条从该版本之后继续，可在等待期间重启示例 Agent。
+
+```sh
+export KERYNEX_SERVER="http://127.0.0.1:24880"
+export KERYNEX_TOKEN="$USER_TOKEN"
+export TASK_ID=1
+kerynex-cli task get --id "$TASK_ID"
+kerynex-cli task watch --id "$TASK_ID" --run 1 --after 0 --once
+# Replace 3 with the last version printed by watch --once.
+export LAST_VERSION=3
+kerynex-cli task watch --id "$TASK_ID" --run 1 --after "$LAST_VERSION"
+kerynex-cli task result --id "$TASK_ID" --run 1
+```
+
+Android 点击通用审批通知，或打开话题，长按自己的来源消息并选「核对行动项」。核对 Agent、内容、目标 `sandbox/actions`、版本和截止时间。选择「批准一次」。CLI 依次返回 `TASK_STATE_APPROVED`、`TASK_STATE_SUCCEEDED`。三端的结果编号应一致，例如 `sandbox-1-1`。点击桌面端「查看来源话题」定位原文。后台通知受系统调度限制，短时审批请直接从话题进入。
+
+重新授权并新建任务，这次点「拒绝」。预期为 `TASK_STATE_REJECTED`，没有结果编号。撤权、过期和停止也不会交付。停止可用 `kerynex-cli task cancel --id 1 --run 1 --version 3`，请先查询并替换成真实版本。失败重试会新开一轮。CLI 不提供批准命令。遇到断线先重新查询，操作变化需要重新审批。
+
+持续跟踪遇到临时网络错误会自动重连，退避最长 30 秒。单次读取失败会退出。将标准错误与 JSONL 分开，并按服务、账号、任务和轮次保存已处理的最后版本。新一轮沿用任务的版本序列。
+
+## 清理
+
+停止 Agent，撤销测试授权，移除测试 Agent，清除两个终端的令牌变量，使用 `rmdir "$KERYNEX_STATE_DIR"` 移除本次空目录。任务记录含草稿正文和结果，默认保留至最后更新后 30 天。销毁专用测试库即可立即移除测试记录。沙箱写入和成功回执共用一笔数据库事务，接入外部系统时还需要目标端支持幂等键和结果查询。

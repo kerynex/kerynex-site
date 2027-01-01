@@ -1,0 +1,56 @@
+---
+title: Review an action on Android
+description: Draft from one shared message and verify one delivery to a local sandbox.
+---
+
+## Prepare
+
+Use matching server, desktop, Android and CLI builds with `TaskService`. For self-hosting, migrate PostgreSQL to version 5 and allow all four task RPCs. Replace the loopback address below with your HTTPS origin for a remote server. Connect the phone to the same service.
+
+Follow the [quick start](/docs/agent/quickstart) to create a dedicated WebSocket agent. Invite it to a test group without administrative privileges. Sign in to desktop and Android as the same regular user. Supply `AGENT_TOKEN` and `USER_TOKEN` securely in separate shells. Keep values out of code, screenshots and logs. For an existing CLI login, omit both connection variables in the CLI shell.
+
+## Draft
+
+Run this from the kerynex-x root. Task mode polls assigned work and reads only the shared source. No model or external publisher account is needed.
+
+```sh
+export KERYNEX_SERVER="http://127.0.0.1:24880"
+export KERYNEX_TOKEN="$AGENT_TOKEN"
+export KERYNEX_STATE_DIR="$(mktemp -d)"
+export KERYNEX_TASKS=1
+export KERYNEX_APPROVAL_SECONDS=300
+go run ./examples/scoped-agent
+```
+
+Send “Review release checklist” in the group. Right-click your message and share only this text with the agent. Leave attachment access off. Expand **Agent tasks** above the conversation, verify the source and choose **Draft action item**. Starting twice on one grant returns the same task. Record the task ID and run. Expect output like this.
+
+```text
+task 1 run 1 TASK_STATE_RUNNING
+task 1 run 1 TASK_STATE_PENDING
+```
+
+## Resume and review
+
+In the second shell, substitute the actual ID. The first watch drains available events. Save the last version, here 3. The second resumes after that version. Try restarting the agent while it waits.
+
+```sh
+export KERYNEX_SERVER="http://127.0.0.1:24880"
+export KERYNEX_TOKEN="$USER_TOKEN"
+export TASK_ID=1
+kerynex-cli task get --id "$TASK_ID"
+kerynex-cli task watch --id "$TASK_ID" --run 1 --after 0 --once
+# Replace 3 with the last version printed by watch --once.
+export LAST_VERSION=3
+kerynex-cli task watch --id "$TASK_ID" --run 1 --after "$LAST_VERSION"
+kerynex-cli task result --id "$TASK_ID" --run 1
+```
+
+Tap the generic notification on Android or open the thread, hold your source message and choose **Review action**. Check the agent, content, target `sandbox/actions`, version and deadline. Tap **Approve once**. The CLI reports `TASK_STATE_APPROVED` followed by `TASK_STATE_SUCCEEDED`. All clients should show the same receipt, such as `sandbox-1-1`. Use **Open source thread** on desktop to locate the original message. Background notifications depend on system scheduling. Open the thread directly for short deadlines.
+
+Grant access again and start another task. Choose **Reject**. Expect `TASK_STATE_REJECTED` with no receipt. Revocation, expiry and cancellation also prevent delivery. To stop work use `kerynex-cli task cancel --id 1 --run 1 --version 3` with the exact IDs and version you inspected. Retry after failure starts a new run. The CLI cannot approve. After a dropped response, read the snapshot first. Changed drafts require fresh approval.
+
+Live watch reconnects after transient failures with a delay of up to 30 seconds. A one-shot read exits on failure. Keep diagnostics on stderr separate from JSONL and save the last processed version for each server, account, task and run. A new run continues the task-wide sequence.
+
+## Clean up
+
+Stop the agent, revoke the grants, remove the test agent and unset tokens in both shells. Run `rmdir "$KERYNEX_STATE_DIR"` on the empty example directory. Task records include drafts and receipts and are kept for 30 days after the last update. Discard the dedicated test database to remove them immediately. The sandbox commits delivery and the receipt in one transaction. External integrations also need target-side idempotency and receipt lookup.
