@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { deletionStatus } from "@/lib/deletion-status";
 import { Link } from "@/lib/navigation";
 
 type Mode = "support" | "read" | "delete";
@@ -51,7 +52,10 @@ export default function HelpForm({ zh, initialMode = "support" }: { zh: boolean;
       if (reading) {
         const r = await call("ReadHelp", { receipt: receipt.trim() });
         const states: Record<string,string> = {open:t("Pending","待处理"), resolved:t("Resolved","已解决"), dismissed:t("Dismissed","已驳回")};
-        setResult("#" + r.caseId + " · " + (states[r.status] || r.status) + "\n" + (r.response || ""));
+        const progress = deletionStatus(r.status, zh);
+        setResult(progress ?? (r.caseId && states[r.status]
+          ? "#" + r.caseId + " · " + states[r.status] + "\n" + (r.response || "")
+          : t("Status unavailable. Please try again later.", "暂时无法查询，请稍后再试。")));
         setReceipt("");
       } else if (!challenge) {
         const r = await call("RequestHelpCode", { email: email.trim(), purpose: mode });
@@ -59,7 +63,7 @@ export default function HelpForm({ zh, initialMode = "support" }: { zh: boolean;
       } else if (deleting && confirmed && remaining > 0) {
         await call("DeleteByEmail", { code, challenge, confirm: true });
         reset("delete");
-        setResult(t("Request processed. If an account matched, its sessions were revoked and cleanup was queued. No account was created.", "申请已处理。如有对应账号，登录已撤销，数据清理已排队。未创建新账号。"));
+        setResult(t("Request processed. If an account matched, all devices were signed out. Use the private receipt in your verification email under Check status to confirm cleanup. Allow 24 hours.", "申请已处理。如有对应账号，所有设备已退出登录。请在「查询进度」输入验证码邮件中的私密回执，查看清理进度与完成结果。预计在 24 小时内完成。"));
       } else if (mode === "support" && remaining > 0) {
         const r = await call("SubmitHelp", { code, challenge, detail: detail.trim() });
         reset("support");
@@ -70,14 +74,14 @@ export default function HelpForm({ zh, initialMode = "support" }: { zh: boolean;
       setCode("");
       const status = e instanceof Error ? e.message : "";
       setError(status === "429" ? t("Too many requests. Please wait before retrying.", "请求过于频繁，请稍后再试。")
-        : reading ? t("Check your private receipt. Closed cases expire after 30 days.", "请核对私密回执，结案 30 天后不可查询。")
+        : reading ? t("Check your receipt. Deletion receipts activate after confirmation. Receipts expire 30 days after completion or closure.", "请核对私密回执。注销回执在确认注销后生效，清理完成或工单结案 30 天后失效。")
         : deleting && challenge ? t("Check the code and resolve group or Agent ownership. Request a new code if needed. If unsure, contact support.", "请检查验证码，并先处理名下的群和 Agent。必要时重新获取验证码或联系私密支持。")
         : t("Check the email, code and service availability. Request a new code if needed.", "请核对邮箱、验证码和服务状态，必要时重新获取验证码。"));
     } finally { setBusy(false); }
   }
 
   const field = "mt-2 w-full rounded-lg border border-border bg-background px-3 py-2.5 text-base outline-offset-2 focus:outline-primary";
-  const tabs = [["support", t("Private request","私密求助")], ["read",t("Check reply","查询回复")], ["delete",t("Delete account","注销账号")]] as const;
+  const tabs = [["support", t("Private request","私密求助")], ["read",t("Check status","查询进度")], ["delete",t("Delete account","注销账号")]] as const;
   return (
     <section className="mx-auto max-w-2xl px-5 pb-20 pt-28 text-sm leading-relaxed">
       <p className="font-medium text-primary">Kerynex · kerynex.codectn.com</p>
@@ -92,14 +96,16 @@ export default function HelpForm({ zh, initialMode = "support" }: { zh: boolean;
         <p className="whitespace-pre-wrap break-words text-base font-medium">{result}</p>
         {issued && <label className="block">{t("Save this receipt now. Anyone with it can read your reply. It is shown only once.","请立即保存回执，仅显示一次。持有回执即可查阅回复，请勿公开。")}
           <input className={field+" font-mono"} readOnly value={issued} onFocus={e=>e.target.select()} /></label>}
-        <button type="button" className="font-medium text-primary" onClick={()=>reset(mode)}>{t("Start over","重新开始")}</button>
+        <button type="button" className="font-medium text-primary" onClick={()=>reset(deleting ? "read" : mode)}>{deleting ? t("Check status","查询进度") : t("Start over","重新开始")}</button>
       </div> : <form method="post" autoComplete="off" onSubmit={submit}>
         <fieldset disabled={busy} className="space-y-5">
-          {reading ? <label className="block">{t("Private receipt","私密回执")}<input required type="password" className={field} autoComplete="off" value={receipt} onChange={e=>setReceipt(e.target.value)} pattern="[A-Za-z0-9_\-]{43}" /></label>
+          {reading ? <label className="block">{t("Private receipt","私密回执")}
+            <span className="my-2 block text-muted-foreground">{t("Use the receipt from your support request or deletion email or SMS. Never enter a verification code here.", "请填写求助工单回执，或注销邮件、短信中的回执。这里无需验证码。")}</span>
+            <input required type="password" className={field} autoComplete="off" value={receipt} onChange={e=>setReceipt(e.target.value.trim())} pattern="[A-Za-z0-9_\-]{43}" /></label>
           : <>
             {deleting ? <div className="border-l-2 border-red-500 pl-4">
               <strong>{t("Permanent deletion cannot be undone.","永久注销，无法恢复。")}</strong>
-              <p>{t("Save needed files and resolve group and Agent ownership first. You will be signed out everywhere. Your profile, tasks and saved Agent preferences will be removed. Messages, uploads and sync records are cleaned up in the background. Thread placeholders, backups and copies held by others can remain.", "请先保存所需文件，处理名下群和 Agent。所有设备将退出登录，资料、任务和保存的 Agent 偏好将删除。本人消息、上传文件和同步记录由后台分批清理。话题占位、备份和外部副本可能保留。")}</p>
+              <p>{t("Save needed files and resolve group and Agent ownership first. You will be signed out everywhere. Your profile, tasks and saved Agent preferences will be removed. Messages, uploads and sync records are cleaned up in the background. Allow 24 hours for cleanup. Keep the receipt in the code email to check the result. Thread placeholders, backups and copies held by others can remain.", "请先保存所需文件，处理名下群和 Agent。所有设备将退出登录，资料、任务和保存的 Agent 偏好将删除。本人消息、上传文件和同步记录由后台分批清理，预计在 24 小时内完成。请保留验证码邮件中的回执以查询结果。话题占位、备份和外部副本可能保留。")}</p>
             </div> : <p>{t("Describe an issue or appeal privately. Never include passwords, codes or chat logs. Keep the receipt to check the reply here.","可私密提交问题或申诉，请勿填写密码、验证码或聊天记录。保存回执后可在此查询回复。")}</p>}
             <label className="block">{t("Email address","邮箱地址")}<input type="email" className={field} required maxLength={254} readOnly={!!challenge} value={email} onChange={e=>setEmail(e.target.value)} /></label>
             {challenge && <>
