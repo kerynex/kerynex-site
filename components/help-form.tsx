@@ -15,9 +15,9 @@ async function call(method: "RequestHelpCode" | "DeleteByEmail" | "ReadHelp" | "
   return await res.json();
 }
 
-export default function HelpForm({ zh }: { zh: boolean }) {
+export default function HelpForm({ zh, initialMode = "support" }: { zh: boolean; initialMode?: "support" | "delete" }) {
   const t = (en: string, cn: string) => zh ? cn : en;
-  const [mode, setMode] = useState<Mode>("support");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -99,7 +99,7 @@ export default function HelpForm({ zh }: { zh: boolean }) {
           : <>
             {deleting ? <div className="border-l-2 border-red-500 pl-4">
               <strong>{t("Permanent deletion cannot be undone.","永久注销，无法恢复。")}</strong>
-              <p>{t("Save needed files and resolve group and Agent ownership first. You will be signed out everywhere. Your profile will be removed and your messages, uploads and sync records queued for cleanup. Thread placeholders, backups and external copies can remain.", "请先保存所需文件，处理名下群和 Agent。所有设备将退出登录，资料清除，本人消息、上传文件和同步记录排队清理。话题占位、备份和外部副本可能保留。")}</p>
+              <p>{t("Save needed files and resolve group and Agent ownership first. You will be signed out everywhere. Your profile, tasks and saved Agent preferences will be removed. Messages, uploads and sync records are cleaned up in the background. Thread placeholders, backups and copies held by others can remain.", "请先保存所需文件，处理名下群和 Agent。所有设备将退出登录，资料、任务和保存的 Agent 偏好将删除。本人消息、上传文件和同步记录由后台分批清理。话题占位、备份和外部副本可能保留。")}</p>
             </div> : <p>{t("Describe an issue or appeal privately. Never include passwords, codes or chat logs. Keep the receipt to check the reply here.","可私密提交问题或申诉，请勿填写密码、验证码或聊天记录。保存回执后可在此查询回复。")}</p>}
             <label className="block">{t("Email address","邮箱地址")}<input type="email" className={field} required maxLength={254} readOnly={!!challenge} value={email} onChange={e=>setEmail(e.target.value)} /></label>
             {challenge && <>
