@@ -8,7 +8,7 @@ const withMDX = createMDX();
 const nextConfig: NextConfig = {
   output: "standalone",
   async headers() {
-    return ["/help", "/en/help", "/zh-CN/help"].map(source => ({
+    return ["", "/en", "/zh-CN"].flatMap(prefix => [`${prefix}/help`, `${prefix}/delete-account`]).map(source => ({
       source,
       headers: [
         { key: "Referrer-Policy", value: "no-referrer" },
