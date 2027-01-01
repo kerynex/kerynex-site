@@ -78,3 +78,7 @@ pnpm start --hostname localhost
 项目源码和文档采用 [Mozilla Public License 2.0](LICENSE)（MPL-2.0）。第三方组件遵循各自的许可证。
 
 许可证不授予 Kerynex 名称或标志的商标权。发布衍生版本时，请清楚标明发布者，避免暗示获得官方认可。
+
+## 用户支持入口验收
+
+生产构建完成后执行 `node scripts/check-support.mjs`。脚本临时启动本地站点，检查默认、英文和简体中文路径下的注销表单、私密求助、支持文档和隐私政策，并核对表单初始模式与安全响应头。CI 使用同一检查。正式站点切换后用 `node scripts/check-support.mjs --public` 只读检查默认域名。脚本不会提交表单。验证码收发、回执和处置通知需要另用获授权的测试账号核对。

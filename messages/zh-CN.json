@@ -62,7 +62,8 @@
     "coming_soon": "敬请期待"
   },
   "footer": {
-    "help": "私密求助与注销",
+    "help": "私密求助",
+    "deletion": "注销账号",
     "support": "用户支持与申诉",
     "signing": "代码签名政策 · Code signing policy",
     "service": "默认服务与隐私",

@@ -21,6 +21,9 @@ export function Footer() {
             <Link href="/help" className="text-muted-foreground hover:text-foreground">
               {t("help")}
             </Link>
+            <Link href="/delete-account" className="text-muted-foreground hover:text-foreground">
+              {t("deletion")}
+            </Link>
             <Link href="/docs/support" className="text-muted-foreground hover:text-foreground">
               {t("support")}
             </Link>
