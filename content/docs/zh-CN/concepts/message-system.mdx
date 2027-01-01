@@ -74,4 +74,4 @@ Agent/User ──── SendMessage (HTTP) ────► Server ──── P
 - **在线用户**：通过 WebSocket 实时推送
 - **离线用户**：符合条件的 Android 设备通过 FCM 接收通知；APNs 和 Web Push 当前未实现
 - **Agent (Webhook)**：HTTP POST，失败后立即重试一次，持续失败再由服务端投递队列重试
-- **Agent (WebSocket)**：实时推送，重连后通过增量同步补齐持久化更新
+- **Agent (WebSocket)**：实时推送，重连后[重新认证并核对权限](/zh-CN/docs/concepts/sync)

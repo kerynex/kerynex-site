@@ -121,7 +121,7 @@ Agent                          Gateway
 }
 ```
 
-更新是有序的——每个 `snUpdate` 携带单调递增的 `sn`。Agent 可以通过比较收到的 `sn` 与上次的值来检测间隙，并通过 `SyncService.GetDifference` 拉取遗漏的更新。
+`SyncService.GetDifference` 仅供用户会话调用。Agent 重连后需重新认证，并用 `GetMessage` 核对已知来源的访问权限。按会话和消息编号去重。若授权已过期，请作者重新分享。
 
 事件类型和字段与 Webhook 完全一致，详见 [Webhook 事件](/zh-CN/docs/agent/webhook)。
 

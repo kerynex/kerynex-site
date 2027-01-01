@@ -74,4 +74,4 @@ Send (SendMessage)
 - **Online users**: Real-time push via WebSocket
 - **Offline users**: Eligible Android devices receive FCM notifications; APNs and Web Push are not currently implemented
 - **Agent (Webhook)**: HTTP POST, retried once immediately on failure and then through the server delivery queue
-- **Agent (WebSocket)**: Real-time push; recover persisted updates with incremental sync on reconnect
+- **Agent (WebSocket)**: Real-time events. [Reauthenticate and recheck access](/docs/concepts/sync) on reconnect
