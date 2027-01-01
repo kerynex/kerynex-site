@@ -1,0 +1,45 @@
+---
+title: Examples and diagnostics
+description: Test assignment boundaries, citations, preferences and tools on an isolated service.
+---
+
+## Example directory
+
+Use matching client and server sources with WorkspaceService and PostgreSQL migration 000006. Under examples in kerynex-x, start with a dedicated agent. Follow [Android review](/docs/agent/tasks) to share one group root message you wrote and create a task. No model account is needed.
+
+| Entry | Minimum access | Verified runtime and cost |
+| --- | --- | --- |
+| scoped-agent | One source and task, separate delivery approval | Go, one process polling every two seconds |
+| workspace/client.py | Assigned task and authorized thread only | Python 3.9.6, standard library, on demand |
+| workspace/mcp.ts | Read only by default, optional fixed reply to source | Node 24, MCP SDK 1.32.3, one stdio process |
+| workspace/sandbox.py | Local task and text, workers receive no token | Python, two sequential workers, three calls, two levels and 15 seconds by default |
+
+## Connect
+
+In examples/workspace, inject KERYNEX_SERVER, the dedicated agent's KERYNEX_TOKEN and KERYNEX_TASK_ID through the environment. Use loopback HTTP only in isolation. Keep tokens out of command lines and tickets.
+
+```sh
+python3 client.py
+python3 client.py --watch
+```
+
+Stop the watcher with Ctrl+C. For MCP, use this directory as the working directory and node mcp.ts as the command. First run these checks.
+
+```sh
+npm ci --ignore-scripts
+npm test
+```
+
+The smoke test first attempts to override the source. Expect rejection. It then checks the scoped message, thread and events. Before enabling replies, set KERYNEX_STATE_DIR to a dedicated private absolute directory shared by both adapters for this agent and server. Keep reservations after an uncertain send. Set KERYNEX_REPLY=1 only to send a fixed acknowledgement in a disposable group. Restart for a different task.
+
+## Sources and preferences
+
+Open Workspace in the desktop chat header or Me → Safety and support → Workspace on Android. For CLI details run kerynex workspace --help. Search covers up to 100 messages from each of 12 recent chats and returns up to 50 text, Markdown and file name excerpts. Unread excerpts link to their sources. Opening a chat retains the normal read behavior.
+
+Draft history shows task revisions and differences. Saving a preference opts in for one owner, conversation and agent. The Go example recognizes “bullets”. Clearing prevents future use. It cannot retract copies or rewrite earlier drafts. Never save credentials.
+
+## Local diagnostics
+
+Replay Missing event and inspect the last contiguous version. Compare Healthy run. Only built-in identifiers are used. The component takes no production data.
+
+<Diagnostics />

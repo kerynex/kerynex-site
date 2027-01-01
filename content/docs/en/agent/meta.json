@@ -1,4 +1,4 @@
 {
   "title": "Agent Development",
-  "pages": ["quickstart", "webhook", "websocket", "messages", "tasks"]
+  "pages": ["quickstart", "webhook", "websocket", "messages", "tasks", "workspace"]
 }

@@ -1,0 +1,45 @@
+---
+title: 示例目录与故障诊断
+description: 在隔离服务上验证消息委托、引用、记忆和工具接入。
+---
+
+## 示例目录
+
+以下示例位于 kerynex-x 的 examples 目录。使用同一批次的客户端与服务端源码，包含 WorkspaceService 和 PostgreSQL 迁移 000006。准备一个独立 Agent，参考[手机审批](/zh-CN/docs/agent/tasks)仅授权一条本人发送的群聊根消息并创建任务。不需要模型服务。
+
+| 入口 | 最小权限 | 验证环境与运行成本 |
+| --- | --- | --- |
+| scoped-agent | 指定消息与任务，交付需另行审批 | Go，单进程每两秒检查任务 |
+| workspace/client.py | 读取当前任务和已授权话题 | Python 3.9.6，标准库，按需启动 |
+| workspace/mcp.ts | 默认只读，显式开启后可回复原消息 | Node 24，MCP SDK 1.32.3，stdio 单进程 |
+| workspace/sandbox.py | 本机隔离服务的任务和文本，子进程不接收令牌 | Python，最多两个顺序工作进程，默认 3 次调用、2 层、15 秒 |
+
+## 接入和复测
+
+进入 examples/workspace，使用进程环境提供 KERYNEX_SERVER、专用 Agent 的 KERYNEX_TOKEN 和 KERYNEX_TASK_ID。仅在隔离实例使用回环 HTTP。不要把令牌写入命令行或工单。
+
+```sh
+python3 client.py
+python3 client.py --watch
+```
+
+第二条命令持续查看状态，按 Ctrl+C 退出。要测试工具，将 MCP 客户端的工作目录指向此目录，启动命令设为 node mcp.ts。先在该目录执行以下命令。
+
+```sh
+npm ci --ignore-scripts
+npm test
+```
+
+测试先向 read_source 传入越权参数，应被拒绝，再验证指定来源、话题与事件。开启回复前，为同一服务和 Agent 设置两端共享的私有绝对目录 KERYNEX_STATE_DIR。发送结果不确定时保留预占记录。仅在允许真实发送固定回执的隔离群中显式设置 KERYNEX_REPLY=1。更换任务时重启进程。
+
+## 找回来源和管理偏好
+
+桌面端在聊天顶栏打开工作区。Android 在「我 → 安全与支持 → 工作区」。CLI 使用 kerynex workspace --help。搜索最多扫描最近 12 个会话，每个 100 条消息，返回最多 50 条正文、Markdown 和文件名摘录。摘要是未读摘录，点引用再核对原文。进入会话沿用既有已读规则。
+
+成果版本按任务列出草稿和差异。记忆只在明确保存后生效，限本人、指定会话与 Agent。Go 示例识别「使用列表」。清除后新任务不再读取该偏好。清除不能撤回已分享的副本或重写旧稿。不要保存凭据。
+
+## 本地诊断
+
+选择「事件缺失」后重放，检查最后一个连续版本。再选择「正常对照」验证恢复路径。组件仅处理内置编号，不接收生产数据。
+
+<Diagnostics />
