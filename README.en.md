@@ -80,3 +80,7 @@ Project policies and issue forms are in Simplified Chinese.
 The source code and documentation are licensed under the [Mozilla Public License 2.0](LICENSE) (MPL-2.0). Third-party components retain their own licenses.
 
 The license grants no trademark rights to the Kerynex name or logo. Please identify the publisher of any derivative distribution and avoid implying official endorsement.
+
+## Support page checks
+
+After the production build, run `node scripts/check-support.mjs` to start a temporary local server and check the English and Chinese forms, support guide, privacy policy and form headers. CI runs the same check. After deployment, use `node scripts/check-support.mjs --public` to check the default domain without submitting forms. Verify email delivery, receipts and moderation notices separately with authorized test accounts.

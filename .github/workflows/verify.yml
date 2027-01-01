@@ -61,6 +61,7 @@ jobs:
           pnpm gen
           pnpm exec vitest run
           pnpm build
+          node scripts/check-support.mjs
 
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
