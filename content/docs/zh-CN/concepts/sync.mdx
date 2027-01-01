@@ -7,7 +7,7 @@ Kerynex 按序列号增量同步已持久化的更新。
 
 ## 更新流 (Update Stream)
 
-每个用户和 Agent 各有一条更新流。`SnUpdate` 带有递增的 `sn`。
+每个用户账号各有一条同步更新流。`SnUpdate` 带有递增的 `sn`。
 
 更新类型包括：
 - 新消息 / 编辑消息
@@ -84,7 +84,7 @@ GetDifference(sn: local_sn) → 获取 local_sn 之后的所有更新
 
 ## Agent 同步
 
-Agent 通常不需要实现完整的同步机制。推荐做法：
+`GetCurrentState` 和 `GetDifference` 仅供用户会话调用，Agent 令牌无权使用。
 
 - **Webhook 模式**：每个事件独立处理，无需维护 sn 状态
-- **WebSocket 模式**下，重连后调用 `GetDifference` 补齐持久化更新。
+- **WebSocket 模式**下，重连后重新认证。使用 `GetMessage` 按当前权限复核已知消息，按会话和消息编号去重。

@@ -7,7 +7,7 @@ Kerynex uses sequence numbers to sync persisted updates incrementally.
 
 ## Update Stream
 
-Each user or Agent has a separate stream. Each `SnUpdate` carries a monotonically increasing `sn`.
+Each user account has a separate sync stream. Each `SnUpdate` carries a monotonically increasing `sn`.
 
 Update types include:
 - New/edited messages
@@ -84,7 +84,7 @@ Some real-time events are not assigned an sn and are not persisted:
 
 ## Agent Sync
 
-Agents typically do not need full sync. Recommended approach:
+`GetCurrentState` and `GetDifference` require a user session. Agent tokens cannot use them.
 
 - **Webhook mode**: Process each event independently, no sn state needed
-- In **WebSocket mode**, call `GetDifference` on reconnect to recover persisted updates.
+- In **WebSocket mode**, reconnect and authenticate again. Recheck known messages with `GetMessage` under current grants. Deduplicate by conversation and message ID.
