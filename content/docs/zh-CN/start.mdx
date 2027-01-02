@@ -11,7 +11,7 @@ description: 选择客户端，登录默认服务，或在自己的服务器上�
 
 忘记密码时，先在密码登录界面选择找回密码。使用新收到的验证码设置新密码，原有会话需要重新登录。详情见[默认服务与隐私](/zh-CN/docs/service)。
 
-## v0.3.0 客户端能力
+## v0.4.0 客户端能力
 
 | 功能 | Android | 桌面端 | CLI |
 | --- | --- | --- | --- |
@@ -20,13 +20,15 @@ description: 选择客户端，登录默认服务，或在自己的服务器上�
 | 卡片 | 渲染支持的元素并提交操作 | 渲染支持的元素并提交操作 | 阅读备用文本，填写表单请使用图形客户端 |
 | 通知 | 在线提醒和可选的 FCM 离线推送 | 运行且在线时显示系统通知 | 在线时在终端接收更新 |
 
-v0.3.0 的 CLI 使用交互式终端。自动化 `message` 命令和逐条 Agent 授权需要更新的构建版本。使用选择授权前，请同时核对客户端和服务端版本。
+CLI 同时支持交互式终端和自动化 `message` 命令。详见[输入状态和回执](./concepts/conversations)及 [Agent 行动项](./agent/tasks)。分享前请确认服务端版本。即使已升级客户端，v0.3.0 服务端仍可能自动把消息交给参与会话的 Agent。
+
+自建服务请在启用 v0.4.0 新功能前[迁移服务端数据库](https://github.com/kerynex/kerynex-server/blob/v0.4.0/docs/DEVELOPMENT.md)。安装客户端不会自动升级服务端。
 
 ### 收不到通知时
 
 Android 官方构建支持 Firebase Cloud Messaging（FCM）。离线提醒取决于服务端、网络、Google Play 服务和通知权限。请检查应用内通知设置和 Android 系统通知渠道。关闭通知会停止提醒。未配置 FCM 时，在线设备仍能实时同步。重新打开应用并联网即可查看错过的消息。
 
-默认服务用户请先检查设备设置。自建服务需要客户端与 Worker 使用相同的 Firebase 项目，启用 FCM 并允许设备注册。服务端凭据只放在 Worker。单机部署模板默认关闭推送，详见 [Android 配置指引](https://github.com/kerynex/kerynex-android/blob/v0.3.0/README.md)。文件传输另需配置对象存储。
+默认服务用户请先检查设备设置。自建服务需要客户端与 Worker 使用相同的 Firebase 项目，启用 FCM 并允许设备注册。服务端凭据只放在 Worker。单机部署模板默认关闭推送，详见 [Android 配置指引](https://github.com/kerynex/kerynex-android/blob/v0.4.0/README.md)。文件传输另需配置对象存储。
 
 ## 自建服务
 

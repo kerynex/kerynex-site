@@ -11,7 +11,7 @@ description: Choose a client, sign in to the default service, or run your own se
 
 Use password recovery on the password sign-in screen if needed. Verify the new email code and set a new password. Sign in again on your other devices. See [Default service and privacy](/docs/service).
 
-## Client capabilities in v0.3.0
+## Client capabilities in v0.4.0
 
 | Feature | Android | Desktop | CLI |
 | --- | --- | --- | --- |
@@ -20,13 +20,15 @@ Use password recovery on the password sign-in screen if needed. Verify the new e
 | Cards | Render supported elements and submit actions | Render supported elements and submit actions | Read fallback text. Use a graphical client for forms |
 | Notifications | Live alerts and optional offline FCM | System alerts while running and connected | Live updates while connected |
 
-The v0.3.0 CLI uses a terminal UI. The scripted `message` commands and per-message Agent grants require newer builds. Check both the client and server versions before relying on selective sharing.
+The CLI includes both the terminal UI and scripted `message` commands. See [typing and receipts](./concepts/conversations) and [Agent tasks](./agent/tasks). Check the server version before sharing. A v0.3.0 server may automatically deliver messages to a participating Agent even if you have upgraded the client.
+
+For self-hosted upgrades, [migrate the server database](https://github.com/kerynex/kerynex-server/blob/v0.4.0/docs/DEVELOPMENT.md) before enabling v0.4.0 features. Installing the client does not upgrade your service.
 
 ### If notifications are missing
 
 The official Android build supports Firebase Cloud Messaging (FCM). Offline alerts depend on the service, network, Google Play services and notification permission. Check the app's notification settings and Android's notification channels. Turning notifications off silences alerts. Without FCM, connected devices still sync live. Reopen the app and reconnect to read missed messages.
 
-For the default service, check device settings first. For a self-hosted service, use a matching Firebase project for the app and worker, enable FCM and allow device registration. Keep service credentials on the worker. The single-host template disables push by default. See the [Android setup guide](https://github.com/kerynex/kerynex-android/blob/v0.3.0/README.en.md). File transfers separately require object storage.
+For the default service, check device settings first. For a self-hosted service, use a matching Firebase project for the app and worker, enable FCM and allow device registration. Keep service credentials on the worker. The single-host template disables push by default. See the [Android setup guide](https://github.com/kerynex/kerynex-android/blob/v0.4.0/README.en.md). File transfers separately require object storage.
 
 ## Self-hosting
 

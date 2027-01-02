@@ -7,17 +7,17 @@ description: 安装前核实安装包的发布来源、文件完整性和签名�
 
 请从[下载页](/zh-CN/download)或对应仓库的发布页获取安装包。选中与安装包一致的版本，找到同一文件名在 `SHA256SUMS` 中的记录，核对 SHA-256 摘要。摘要可以检查文件是否发生变化，GitHub 构建来源证明还可以核对仓库和构建流程。
 
-以 v0.3.0 的 Windows 桌面端为例，安装 [GitHub CLI](https://cli.github.com/) 后，在下载目录运行以下命令。
+以 v0.4.0 的 Windows 桌面端为例，安装 [GitHub CLI](https://cli.github.com/) 后，在下载目录运行以下命令。
 
 ```sh
-gh attestation verify kerynex-desktop-Setup-0.3.0.exe --repo kerynex/kerynex-desktop
+gh attestation verify kerynex-desktop-Setup-0.4.0.exe --repo kerynex/kerynex-desktop
 ```
 
 如果验证失败，请暂停安装，从对应发布页重新下载后复查。若结果仍然不符，请按仓库安全政策私下报告。
 
 ## 发布者签名
 
-下表适用于 v0.3.0，其他版本请以对应发布说明为准。
+下表适用于 v0.4.0，其他版本请以对应发布说明为准。
 
 | 安装包 | 验证方式 |
 | --- | --- |
