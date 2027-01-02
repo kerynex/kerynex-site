@@ -7,17 +7,17 @@ description: Check who published a package and how to verify it before installin
 
 Use the [download page](/download) or the release for the relevant repository. Choose the tag that matches the package. Check its SHA-256 digest against the entry for that exact file in `SHA256SUMS`. A checksum detects changes to the file. A GitHub attestation also identifies the repository and build workflow.
 
-For example, to check the Windows desktop installer from the v0.3.0 release with the [GitHub CLI](https://cli.github.com/), run this command in the download directory.
+For example, to check the Windows desktop installer from the v0.4.0 release with the [GitHub CLI](https://cli.github.com/), run this command in the download directory.
 
 ```sh
-gh attestation verify kerynex-desktop-Setup-0.3.0.exe --repo kerynex/kerynex-desktop
+gh attestation verify kerynex-desktop-Setup-0.4.0.exe --repo kerynex/kerynex-desktop
 ```
 
 If verification fails, stop before installing. Download a fresh copy from the matching release and check again. Report a mismatch privately through the repository's security reporting process.
 
 ## Publisher signatures
 
-The following information applies to v0.3.0. Check the release notes for the version you install.
+The following information applies to v0.4.0. Check the release notes for the version you install.
 
 | Package | Publisher verification |
 | --- | --- |
