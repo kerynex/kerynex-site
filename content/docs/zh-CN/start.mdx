@@ -11,10 +11,13 @@ description: 选择客户端，登录默认服务，或在自己的服务器上�
 
 忘记密码时，先在密码登录界面选择找回密码。使用新收到的验证码设置新密码，原有会话需要重新登录。详情见[默认服务与隐私](/zh-CN/docs/service)。
 
-## v0.4.0 客户端能力
+## v0.5.0 客户端能力
 
 | 功能 | Android | 桌面端 | CLI |
 | --- | --- | --- | --- |
+| 通知中心和搜索 | 在会话里打开「消息工具」 | 在工作区筛选 | 使用 `workspace find --view inbox` |
+| 标记和转发 | 长按或多选消息 | 在工作区选择「多选与转发」 | 使用 `workspace mark` 和 `workspace forward` |
+| 草稿和位置 | 打开聊天菜单 | 点击会话或话题中的云图标 | 用 `workspace state` 读取版本后再保存 |
 | 话题 | 从回复进入话题 | 打开话题面板 | 在终端界面使用 `/thread` 和 `/reply` |
 | 文件 | 选择、下载附件 | 发送、保存附件 | 使用 `/file`、`/media` 和 `/download`，媒体显示摘要 |
 | 卡片 | 渲染支持的元素并提交操作 | 渲染支持的元素并提交操作 | 阅读备用文本，填写表单请使用图形客户端 |
@@ -22,13 +25,19 @@ description: 选择客户端，登录默认服务，或在自己的服务器上�
 
 CLI 同时支持交互式终端和自动化 `message` 命令。详见[输入状态和回执](./concepts/conversations)及 [Agent 行动项](./agent/tasks)。分享前请确认服务端版本。即使已升级客户端，v0.3.0 服务端仍可能自动把消息交给参与会话的 Agent。
 
-自建服务请在启用 v0.4.0 新功能前[迁移服务端数据库](https://github.com/kerynex/kerynex-server/blob/v0.4.0/docs/DEVELOPMENT.md)。安装客户端不会自动升级服务端。
+全局检索覆盖最近 12 个会话，每个会话最多 100 条。选定单个会话可继续向前翻页，从原消息查看或下载附件。收藏、个人置顶与稍后处理仅自己可见。同一会话最多选 20 条文本或 Markdown 转发为纯文本，不携带附件、提及效果或 Agent 授权。
+
+通知中心聚合未读、提及和关键词命中，排除自己发送的消息和免打扰会话。关键词不会触发额外系统推送。进入会话仍将整个会话标为已读。
+
+群主可任免管理员。群主和管理员可编辑群资料、邀请成员、生成或撤销 24 小时邀请链接。新链接替换旧链接，二维码也请妥善保管。
+
+自建服务请在启用 v0.5.0 新功能前[迁移服务端数据库](https://github.com/kerynex/kerynex-server/blob/v0.5.0/docs/DEVELOPMENT.md)。安装客户端不会自动升级服务端。
 
 ### 收不到通知时
 
 Android 官方构建支持 Firebase Cloud Messaging（FCM）。离线提醒取决于服务端、网络、Google Play 服务和通知权限。请检查应用内通知设置和 Android 系统通知渠道。关闭通知会停止提醒。未配置 FCM 时，在线设备仍能实时同步。重新打开应用并联网即可查看错过的消息。
 
-默认服务用户请先检查设备设置。自建服务需要客户端与 Worker 使用相同的 Firebase 项目，启用 FCM 并允许设备注册。服务端凭据只放在 Worker。单机部署模板默认关闭推送，详见 [Android 配置指引](https://github.com/kerynex/kerynex-android/blob/v0.4.0/README.md)。文件传输另需配置对象存储。
+默认服务用户请先检查设备设置。自建服务需要客户端与 Worker 使用相同的 Firebase 项目，启用 FCM 并允许设备注册。服务端凭据只放在 Worker。单机部署模板默认关闭推送，详见 [Android 配置指引](https://github.com/kerynex/kerynex-android/blob/v0.5.0/README.md)。文件传输另需配置对象存储。
 
 ## 自建服务
 
