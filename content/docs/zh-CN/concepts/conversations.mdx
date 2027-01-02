@@ -76,3 +76,31 @@ Agent 在会话中可以：
 - 编辑和撤回自己的消息
 - 接收所有消息和群事件
 - 被群主移除
+
+## 输入状态与回执
+
+本节适用于两端都支持 `api.v1.ActivityService` 的开发版本。旧客户端仍可收发消息。没有回执时，无法判断对方是否看过。
+
+| 客户端 | 编辑与阅读 | 查看自己发出的消息 |
+| --- | --- | --- |
+| Android | 前台会话、独立话题输入框 | 私聊单勾表示对端设备确认送达，双勾表示已读。点群聊人数可查看名单。 |
+| 桌面端 | 聚焦的会话和话题侧栏 | 私聊显示勾，群聊点击已读人数查看名单 |
+| CLI | TUI 编辑时分享输入状态，在前台进入会话时确认。脚本需显式调用。 | TUI 展示勾和人数，用 `activity receipts` 分页查询名单 |
+
+仅服务端受理时不显示勾。送达按私聊的具体消息逐条确认。已读表示对方在前台进入会话，或停留期间有新消息到达，确认了会话位置。它无法证明逐条看过。迟到的送达不会把已读降级。本人多设备的未读位置仍由 `ConversationService.MarkAsRead` 单独同步。
+
+群已读按当前有权查看该消息、向作者可见且开启分享的真人成员去重，不计作者本人、拉黑关系、Agent 和上次入群时的确认。只有消息作者可以查询名单，结果随查询时的权限变化。
+
+实际编辑时调用 `ActivityService.SetTyping`，携带会话 ID 和可选的话题根 ID，同一登录会话下各输入框的序号分别递增。持续编辑最多每 3 秒续期一次，失焦、清空或发送时停止。重连后丢弃旧提示，重新查询回执。按成员和输入框保留最高版本的输入事件。过期时间为 0 表示停止，否则最多显示 6 秒。
+
+```sh
+# Confirm an exact private delivery.
+kerynex-cli activity confirm --chat 8589934593 --ids 10
+# Confirm foreground entry.
+kerynex-cli activity confirm --chat 8589934593 --through 10
+# Query group readers, then use --after with next_user_id.
+kerynex-cli activity receipts --chat 42 --ids 101,104 --readers 104
+kerynex-cli activity settings --typing=false --read=false
+```
+
+对应接口为 `ConfirmActivity`、`GetReceipts` 和 `ActivitySettings`。每批最多查询 50 个消息 ID，可指定其中一个作为 `listForId` 查看名单。`nextUserId` 为 0 时结束翻页。私聊的 `privateReadThrough` 是对方最新共享位置，0 表示不可用。收到 `receiptsChanged` 后重新查询。浏览历史和被动订阅不会分享已读位置。
