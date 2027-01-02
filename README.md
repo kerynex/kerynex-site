@@ -14,7 +14,7 @@
 
 **开发环境** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI
 
-将 [kerynex-proto v0.5.0](https://github.com/kerynex/kerynex-proto/tree/48102092accd30ed539b50a5de02246040184a4e) 检出到同级目录 `../kerynex-proto/`。在 `kerynex-site/` 下执行以下命令。
+将 [kerynex-proto 201570e](https://github.com/kerynex/kerynex-proto/tree/201570eee00beaf8a92531390ea855d9d19b22c8) 检出到同级目录 `../kerynex-proto/`。在 `kerynex-site/` 下执行以下命令。
 
 ```sh
 pnpm install --frozen-lockfile
