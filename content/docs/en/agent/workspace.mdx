@@ -43,3 +43,22 @@ Draft history shows task revisions and differences. Saving a preference opts in 
 Replay Missing event and inspect the last contiguous version. Compare Healthy run. Only built-in identifiers are used. The component takes no production data.
 
 <Diagnostics />
+
+## Personal follow-ups and reminders (v0.6.0 and later)
+
+Send “Confirm the delivery date” in a project chat. Long-press the message on Android or find it in the desktop Workspace using search or Later. Choose Follow up. Saving for later, tracking a message and scheduling a reminder are independent. Replace the sample chat and message IDs in these CLI commands.
+
+```sh
+kerynex-cli workspace follow create --chat 42 --id 101 --due 2030-06-10T09:30:00+08:00
+kerynex-cli workspace follow list --view inbox
+```
+
+Only your account can see the list. Times appear in the device’s local zone. Open the source from a reminder to return to its thread. Unavailable sources stay hidden. Switching accounts stops retries for the previous login. Open Follow-ups → Reminders or refresh after reconnecting to see overdue items. Muted conversations remain in Due but stay out of Reminders. Reminders generate no push or group unread counts. Reschedule, clear the time, complete, reopen or remove the entry. Cancel any associated task and revoke its grant separately.
+
+### Share the suggestion in the source thread
+
+1. Grant a specific Agent access to your own message. Review attachment access and expiry. Confirm delegation on the follow-up. This does not share other messages or the list.
+2. Run `go run ./examples/scoped-agent --preview` in the Go SDK for a fictional offline example. For a live test follow the [task guide](/docs/agent/tasks) with `KERYNEX_TASKS=1`. The example generates suggestions locally without a paid model. It polls the service and uses database storage.
+3. Review the draft on Android. Reject to stop this attempt or approve to deliver it to the sandbox. Once complete, inspect the text and destination before confirming a reply as yourself. Everyone in the chat can see it. Cancel to leave it in the sandbox. The server reconciles uncertain delivery automatically. Refresh the follow-up after reconnecting. If it still shows pending, check the thread before manually sending another reply.
+
+Refreshing hides inaccessible sources after recall, deletion or leaving the group. Invalid grants block further reads and publication. Posted replies follow ordinary message rules.

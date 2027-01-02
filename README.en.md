@@ -14,7 +14,7 @@
 
 **Toolchain** · Node.js 24 / 26 · pnpm 10.18.3 · Buf CLI
 
-Check out [kerynex-proto v0.5.0](https://github.com/kerynex/kerynex-proto/tree/48102092accd30ed539b50a5de02246040184a4e) at `../kerynex-proto/`. Run these commands from `kerynex-site/`.
+Check out [kerynex-proto 201570e](https://github.com/kerynex/kerynex-proto/tree/201570eee00beaf8a92531390ea855d9d19b22c8) at `../kerynex-proto/`. Run these commands from `kerynex-site/`.
 
 ```sh
 pnpm install --frozen-lockfile
