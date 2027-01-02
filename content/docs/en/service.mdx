@@ -17,7 +17,7 @@ Avoid spam, abusive sign-ups and sharing material without permission. The servic
 
 Deleting a message for yourself leaves copies visible to other eligible members. Background jobs clean up abandoned uploads and unreferenced files over time. The default service does not guarantee permanent retention or recovery. Keep your own copies of important files and avoid uploading sensitive information.
 
-## Controls in the next version
+## Workspace and account controls
 
 The Kerynex maintainers operate the default service. For access, corrections, deletion or abuse concerns see [support and appeals](/docs/support). The controls below require an upgraded server and client. On version 0.3.0, assume that a participating Agent may receive messages automatically.
 
@@ -44,6 +44,14 @@ Web replies require the private receipt. During an appeal, reviewers can check t
 Codes expire after five minutes. Web requests require mailbox verification. The case stores the request text and an account reference if one exists. A receipt digest is stored for lookups. Keep the receipt separate from the case text. Closed requests are scheduled for cleanup after 30 days and action audits after 90 days, except for active restrictions. Open cases remain until reviewed. Backup copies are handled separately and are not purged on demand. Review of abusive content and appeals is manual. No guaranteed reply time is offered.
 
 Before reopening a restored backup, operators must verify a separate deletion ledger and replay removals. The ledger contains only account IDs and creation times. Cleanup runs asynchronously and files may need to wait until upload links expire. Allow 24 hours after confirmation for live cleanup. Anyone holding the private receipt from the deletion email or SMS can [check progress](/en/help), delays and completion. The server stores the receipt digest, issue time and associated cleanup job. Access ends 30 days after completion and the receipt record is scheduled for removal. This confirmation does not cover backups or external copies.
+
+## Message tools in v0.5.0 and later
+
+Personal marks store account, conversation and message IDs. When you choose to sync a draft, the server stores plain text, a reading position and a revision per chat or thread. Mentions are plain text after sync. Inbox keywords are saved with your account. You can remove marks, clear drafts and edit keywords. These records are removed during account deletion. Forwarding creates a separate message in the destination chat. Recalling the source does not retract forwarded copies.
+
+Presence sharing defaults to off. Heartbeats cache a last-active time for up to seven days. When enabled, mutual contacts who have not blocked one another can query online status and activity since you enabled sharing. Disable it to stop further visibility.
+
+A group invite and its QR code permit anyone with the link to join subject to capacity and access rules. The server stores a digest, issuer, group and expiry. Revoke or replace the link to invalidate it. This does not remove existing members.
 
 ## Activity sharing in v0.4.0 and later
 

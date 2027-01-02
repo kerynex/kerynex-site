@@ -11,10 +11,13 @@ description: Choose a client, sign in to the default service, or run your own se
 
 Use password recovery on the password sign-in screen if needed. Verify the new email code and set a new password. Sign in again on your other devices. See [Default service and privacy](/docs/service).
 
-## Client capabilities in v0.4.0
+## Client capabilities in v0.5.0
 
 | Feature | Android | Desktop | CLI |
 | --- | --- | --- | --- |
+| Inbox and search | Open Message tools in chat | Filter in Workspace | Run `workspace find --view inbox` |
+| Marks and forwarding | Long-press a message or select several | Select and forward in Workspace | Use `workspace mark` and `workspace forward` |
+| Draft and position | Open the chat menu | Use the cloud icon in a chat or thread | Read the revision with `workspace state` before saving |
 | Threads | Open a reply or its thread | Open the thread panel | Use `/thread` and `/reply` in the terminal UI |
 | Files | Pick and download attachments | Send and save attachments | Use `/file`, `/media` and `/download`. Media appears as a summary |
 | Cards | Render supported elements and submit actions | Render supported elements and submit actions | Read fallback text. Use a graphical client for forms |
@@ -22,13 +25,21 @@ Use password recovery on the password sign-in screen if needed. Verify the new e
 
 The CLI includes both the terminal UI and scripted `message` commands. See [typing and receipts](./concepts/conversations) and [Agent tasks](./agent/tasks). Check the server version before sharing. A v0.3.0 server may automatically deliver messages to a participating Agent even if you have upgraded the client.
 
-For self-hosted upgrades, [migrate the server database](https://github.com/kerynex/kerynex-server/blob/v0.4.0/docs/DEVELOPMENT.md) before enabling v0.4.0 features. Installing the client does not upgrade your service.
+For self-hosted upgrades, [migrate the server database](https://github.com/kerynex/kerynex-server/blob/v0.5.0/docs/DEVELOPMENT.md) before enabling v0.5.0 features. Installing the client does not upgrade your service.
+
+### Message tools
+
+Search includes up to 100 messages per chat in 12 recent chats. Select a single conversation to page further back. Open the original message to view or download an attachment. Saved, pinned and later lists are private. Forward up to 20 text or Markdown messages from one chat as plain text. Attachments, mention actions and Agent permissions stay in the source chat.
+
+The inbox groups unread messages, mentions and keyword matches. Muted chats and your own messages are excluded. Keywords do not trigger additional push alerts. Opening a chat still marks the whole conversation as read.
+
+Group owners can appoint administrators. Both can edit group details, invite members and create or revoke a 24-hour invitation link. Creating a new link replaces the old one. Keep the QR code private too.
 
 ### If notifications are missing
 
 The official Android build supports Firebase Cloud Messaging (FCM). Offline alerts depend on the service, network, Google Play services and notification permission. Check the app's notification settings and Android's notification channels. Turning notifications off silences alerts. Without FCM, connected devices still sync live. Reopen the app and reconnect to read missed messages.
 
-For the default service, check device settings first. For a self-hosted service, use a matching Firebase project for the app and worker, enable FCM and allow device registration. Keep service credentials on the worker. The single-host template disables push by default. See the [Android setup guide](https://github.com/kerynex/kerynex-android/blob/v0.4.0/README.en.md). File transfers separately require object storage.
+For the default service, check device settings first. For a self-hosted service, use a matching Firebase project for the app and worker, enable FCM and allow device registration. Keep service credentials on the worker. The single-host template disables push by default. See the [Android setup guide](https://github.com/kerynex/kerynex-android/blob/v0.5.0/README.en.md). File transfers separately require object storage.
 
 ## Self-hosting
 
